@@ -1,0 +1,148 @@
+import { useEffect, useState } from "react"
+import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom"
+import { supabase } from "./lib/supabase"
+import { useSession } from "./lib/useSession"
+import { DataProvider } from "./lib/DataProvider"
+import { useData } from "./lib/useData"
+import Home from "./screens/Home"
+import Log from "./screens/Log"
+import Login from "./screens/Login"
+import Gas from "./screens/Gas"
+import Money from "./screens/Money"
+import Goal from "./screens/Goal"
+import Reminders from "./screens/Reminders"
+import Taxes from "./screens/Taxes"
+import { dueCount } from "./lib/reminders"
+
+
+const tabs = [
+  { to: "/", label: "Home" },
+  { to: "/log", label: "Log" },
+  { to: "/gas", label: "Gas" },
+  { to: "/money", label: "Money" },
+  { to: "/goal", label: "Goal" },
+  { to: "/reminders", label: "Reminders" },
+  { to: "/taxes", label: "Taxes" },
+]
+
+export default function App() {
+  const session = useSession()
+
+  if (session === undefined) return null // still checking, avoid a login-screen flash
+  if (session === null) return <Login />
+
+  return (
+    <BrowserRouter>
+      <DataProvider>
+        <Shell />
+      </DataProvider>
+    </BrowserRouter>
+  )
+}
+
+export function Shell() {
+  const { data, error } = useData()
+  const due = data ? dueCount(data.reminders) : 0
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { pathname } = useLocation()
+  const current = tabs.find((t) => t.to === pathname) ?? tabs[0]
+
+  // Escape closes the menu (keyboard users, desktop).
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false)
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menuOpen])
+
+  return (
+    <div className="min-h-full text-ink">
+      {/* Sticky top bar: page name on the left, menu button on the right. */}
+      <header className="sticky top-0 z-30 border-b border-line bg-surface/80 pt-[env(safe-area-inset-top)] backdrop-blur">
+        <div className="mx-auto flex max-w-2xl items-center justify-between px-4 py-2">
+          <h1 className={`text-lg font-bold ${current.to === "/goal" ? "text-goal" : "text-ink"}`}>{current.label}</h1>
+          <button
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            className="relative -mr-2 rounded-xl p-2.5 text-ink-soft active:bg-field"
+          >
+            {menuOpen ? <CloseIcon /> : <MenuIcon />}
+            {/* Red dot when reminders are due, so you notice without opening the menu */}
+            {!menuOpen && due > 0 && <span className="absolute top-2 right-2 h-2.5 w-2.5 rounded-full bg-expense ring-2 ring-surface" />}
+          </button>
+        </div>
+
+        {menuOpen && (
+          <nav className="mx-auto max-w-2xl px-3 pb-3">
+            <ul className="overflow-hidden rounded-2xl border border-line bg-card">
+              {tabs.map((t) => (
+                <li key={t.to} className="border-b border-line last:border-b-0">
+                  <NavLink
+                    to={t.to}
+                    end
+                    onClick={() => setMenuOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between px-4 py-3.5 text-base font-semibold ${
+                        isActive ? (t.to === "/goal" ? "bg-goal-soft text-goal" : "bg-field text-accent") : "text-ink-soft"
+                      }`
+                    }
+                  >
+                    {t.label}
+                    {t.to === "/reminders" && due > 0 && (
+                      <span className="rounded-full bg-expense px-2 py-0.5 text-xs font-bold text-surface">{due}</span>
+                    )}
+                  </NavLink>
+                </li>
+              ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => supabase.auth.signOut()}
+                  className="w-full px-4 py-3.5 text-left text-sm text-faint"
+                >
+                  Sign out
+                </button>
+              </li>
+            </ul>
+          </nav>
+        )}
+      </header>
+
+      {/* Tap outside the menu to close it */}
+      {menuOpen && <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-20 bg-black/50" />}
+
+      {/* max-w-2xl keeps it readable on a wide laptop screen; full width on a phone. */}
+      <main className="mx-auto max-w-2xl p-4 pb-[calc(3rem+env(safe-area-inset-bottom))] sm:p-6">
+        {error && <p className="mb-4 rounded-lg bg-expense/10 p-3 text-sm text-expense">Database error: {error}</p>}
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/log" element={<Log />} />
+          <Route path="/gas" element={<Gas />} />
+          <Route path="/money" element={<Money />} />
+          <Route path="/goal" element={<Goal />} />
+          <Route path="/reminders" element={<Reminders />} />
+          <Route path="/taxes" element={<Taxes />} />
+        </Routes>
+      </main>
+    </div>
+  )
+}
+
+/** Three stacked lines (the "hamburger" menu icon). */
+function MenuIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M4 7h16M4 12h16M4 17h16" />
+    </svg>
+  )
+}
+
+function CloseIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  )
+}

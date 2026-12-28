@@ -1,0 +1,12 @@
+import { createClient } from "@supabase/supabase-js"
+
+// Vite exposes env vars that start with VITE_ to the browser via import.meta.env.
+// Only public values belong here: anything in the frontend can be seen by anyone.
+const url = import.meta.env.VITE_SUPABASE_URL
+const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+
+if (!url || !key) {
+  throw new Error("Missing Supabase env vars. Copy .env.example to .env.local and fill it in.")
+}
+
+export const supabase = createClient(url, key)

@@ -1,7 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="#0f2219"/>
-  <g fill="none" stroke="#4ade80" stroke-linecap="round" stroke-width="44">
-    <path d="M330 178c-6-38-38-62-78-62-46 0-78 26-78 64 0 42 36 56 82 68 48 12 86 28 86 74 0 40-36 70-86 70-46 0-80-24-86-64"/>
-    <path d="M256 66v380" stroke-width="36"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- App icon: an embroidered $ patch (olive ring, ivory center, charcoal $) on chalk white. -->
+  <defs>
+    <!-- Satin stitches for the ring: fine diagonal threads -->
+    <pattern id="satin" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="7" height="7" fill="#5c6e2c"/>
+      <rect width="3" height="7" fill="#6c7f36"/>
+      <rect x="3" width="1" height="7" fill="#4c5c22"/>
+    </pattern>
+    <!-- Fill stitches for the center: soft horizontal threads -->
+    <pattern id="fill" width="9" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-8)">
+      <rect width="9" height="6" fill="#fbf8ec"/>
+      <rect width="9" height="2.5" fill="#fffef8"/>
+      <rect y="5" width="9" height="1" fill="#ebe6d3"/>
+    </pattern>
+    <!-- Satin stitches for the $: tight diagonal threads in charcoal -->
+    <pattern id="dollar" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)">
+      <rect width="6" height="6" fill="#2d2e25"/>
+      <rect width="2.5" height="6" fill="#45473a"/>
+      <rect x="2.5" width="0.8" height="6" fill="#1f201a"/>
+    </pattern>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="lift" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" fill="#f2f0e6"/>
+
+  <!-- the patch's shadow on the background -->
+  <circle cx="256" cy="266" r="226" fill="#000" opacity="0.22" filter="url(#shadow)"/>
+
+  <!-- olive ring with a merrowed (overlocked) edge -->
+  <circle cx="256" cy="256" r="228" fill="url(#satin)"/>
+  <circle cx="256" cy="256" r="224" fill="none" stroke="#8b9d55" stroke-width="3" stroke-dasharray="3 5" opacity="0.8"/>
+
+  <!-- ivory center, raised slightly above the ring -->
+  <circle cx="256" cy="256" r="168" fill="url(#fill)" filter="url(#lift)"/>
+  <circle cx="256" cy="256" r="160" fill="none" stroke="#d9d3bd" stroke-width="2" stroke-dasharray="2 5"/>
+
+  <!-- the $: vertical bar and S, raised satin stitch -->
+  <g filter="url(#lift)">
+    <path d="M256 118 V394" stroke="url(#dollar)" stroke-width="30" stroke-linecap="round" fill="none"/>
+    <path d="M318 196 C308 170 284 160 256 160 C220 160 197 179 197 207 C197 238 226 247 256 256 C290 265 317 275 317 307 C317 337 290 352 256 352 C224 352 199 341 190 315"
+          stroke="url(#dollar)" stroke-width="44" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
   </g>
 </svg>

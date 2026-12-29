@@ -19,9 +19,9 @@
   --color-faint: #9c9d8d;      /* least important */
 
   /* money roles */
-  --color-revenue: #55692a;      /* olive: everything you earned */
-  --color-profit: #7d9440;       /* light olive: what you kept (bars) */
-  --color-profit-text: #4f6324;  /* what you kept (text) */
+  --color-revenue: #5f801e;      /* olive green: everything you earned */
+  --color-profit: #86a43a;       /* light olive: what you kept (bars) */
+  --color-profit-text: #557619;  /* what you kept (text) */
   --color-expense: #b04a32;      /* terracotta: money going out */
   --color-accent: #5c6e2c;       /* olive green for buttons and highlights */
   --color-lime: #8b9d55;         /* light olive, end of gradients */

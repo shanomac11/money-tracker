@@ -5,9 +5,9 @@ Entries before Dec 27 come from the original commit history, which was squashed 
 
 ## 2026-12-28
 - **Done:** Added CLAUDE.md and the docs/ folder (memory.md, app.md, checklist.md); rebuilt this log from git history. Phase 1 finished: floating "+" quick-log button, edit for bills and reminders, new ivory / chalk / olive light theme.
-- **Decided:** The iPhone date/time input CSS in src/index.css is confirmed working; keep it. The owner has used the iPhone app enough to call it tested. The new icon will be an embroidered $ patch picture. No automated tests yet, so "test" means build + lint + docs/checklist.md.
-- **Problems:** The icon screenshot disappeared from macOS's temp folder before it could be copied, so the old dark green icon is still in place. Possibly real numbers in docs and sample data (pay rate, goal, sample paycheck) are waiting on the owner. Foreign keys don't check same-user ownership. A new user gets an empty app.
-- **Next:** Owner saves the patch image to a file, then regenerate the icons. Phase 2: income sources.
+- **Decided:** The iPhone date/time input CSS in src/index.css is confirmed working; keep it. The owner has used the iPhone app enough to call it tested. New icon: an embroidered $ patch (olive ring, ivory center, charcoal $), drawn as SVG and inspired by the owner's picture. Earned money stays green (olive green). No automated tests yet, so "test" means build + lint + docs/checklist.md.
+- **Problems:** Possibly real numbers in docs and sample data (pay rate, goal, sample paycheck) are waiting on the owner. Foreign keys don't check same-user ownership. A new user gets an empty app.
+- **Next:** Phase 2: income sources.
 
 ## 2026-12-27
 - **Done:** Taxes page: W-2 vs 1099 per job, tax estimate only on W-2 pay, yearly Tax time summary with CSV and an outings-missing-miles list (0008). Swapped sample data and examples to generic names and amounts. Squashed git history to one commit and made the repo public.

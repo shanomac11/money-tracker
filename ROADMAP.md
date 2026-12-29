@@ -48,7 +48,7 @@ The app started out built around my income (Amazon DSP, Instacart, Shipt, a Wate
 - [x] Test on iPhone: safe areas, keyboard covering inputs, tap targets (Dec 28, used it daily)
 - [x] Fixes from my screenshots
 - [x] New look: ivory white, chalk white and olive green (Dec 28)
-- [ ] New app icon: embroidered $ patch (waiting on the image file)
+- [x] New app icon: embroidered $ patch, drawn as SVG from the owner's reference picture (Dec 28)
 
 ## Phase 2: Income sources for everyone (Dec 29 – Jan 4)
 

@@ -108,7 +108,62 @@ function Group({ title, items, tone, ...handlers }: { title: string; items: Remi
 }
 
 function Item({ r, onToggle, onDelete }: { r: Reminder } & Handlers) {
+  const { reload } = useData()
+  const [editing, setEditing] = useState(false)
+  const [title, setTitle] = useState(r.title)
+  const [due, setDue] = useState(r.due_date ?? "")
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const t = today()
+
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    if (!title.trim()) return setError("Enter what to remember.")
+    setBusy(true)
+    const { error } = await supabase.from("reminders").update({ title: title.trim(), due_date: due || null }).eq("id", r.id)
+    setBusy(false)
+    if (error) return setError(error.message)
+    setError(null)
+    setEditing(false)
+    await reload()
+  }
+
+  if (editing) {
+    return (
+      <li className="py-1.5">
+        <form onSubmit={save} className="space-y-2 rounded-2xl border border-accent bg-field/50 p-3">
+          <input value={title} onChange={(e) => setTitle(e.target.value)} className={`${inputClass} mt-0`} aria-label="Reminder" />
+          <div className="flex gap-2">
+            <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={`${inputClass} mt-0`} aria-label="Due date (optional)" />
+            {due && (
+              <button type="button" onClick={() => setDue("")} className="shrink-0 px-2 text-sm text-muted">
+                No date
+              </button>
+            )}
+          </div>
+          {error && <p className="rounded-lg bg-expense/10 p-2 text-sm text-expense">{error}</p>}
+          <div className="flex items-center gap-3">
+            <button disabled={busy} className="flex-1 rounded-xl bg-accent py-2.5 font-semibold text-surface disabled:opacity-60">
+              {busy ? "Saving..." : "Save"}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setEditing(false)
+                setTitle(r.title)
+                setDue(r.due_date ?? "")
+                setError(null)
+              }}
+              className="px-2 text-sm text-muted"
+            >
+              Cancel
+            </button>
+          </div>
+        </form>
+      </li>
+    )
+  }
+
   let when = ""
   if (r.due_date) {
     const days = daysBetween(t, r.due_date)
@@ -130,7 +185,10 @@ function Item({ r, onToggle, onDelete }: { r: Reminder } & Handlers) {
         <p className={`truncate ${r.done ? "text-faint line-through" : ""}`}>{r.title}</p>
         {when && !r.done && <p className={`text-xs ${when.includes("overdue") ? "text-expense" : "text-muted"}`}>{when}</p>}
       </div>
-      <button onClick={() => onDelete(r)} className="text-xs text-faint hover:text-expense">
+      <button onClick={() => setEditing(true)} className="py-1 text-xs font-medium text-accent">
+        Edit
+      </button>
+      <button onClick={() => onDelete(r)} className="py-1 text-xs text-faint hover:text-expense">
         Delete
       </button>
     </li>

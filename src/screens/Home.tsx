@@ -43,7 +43,7 @@ export default function Home() {
   return (
     <div className="space-y-5">
       {/* Hero: the honest number */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent via-[#34d399] to-lime p-6 text-surface shadow-lg shadow-accent/10">
+      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-accent via-[#6f8235] to-lime p-6 text-surface shadow-lg shadow-accent/20">
         <span aria-hidden className="pointer-events-none absolute -top-6 -right-2 text-[9rem] leading-none font-black opacity-10">$</span>
         <p className="text-sm font-semibold opacity-80">Actually yours right now</p>
         <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">{signed(yours)}</p>

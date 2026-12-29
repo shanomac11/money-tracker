@@ -32,17 +32,23 @@ The app started out built around my income (Amazon DSP, Instacart, Shipt, a Wate
 - [x] Paid / not paid yet on shifts, "Not paid yet" card on Home (Dec 25)
 - [x] Deployed on Vercel; installable iPhone app (PWA) with icon and full-screen mode (Dec 25)
 - [x] README with setup guide and ER diagram (Dec 25)
+- [x] Promo bonuses (e.g. $75 for 8/8 batches) logged as their own entry, kept out of $/batch (Dec 26)
+- [x] Taxes page: W-2 vs 1099 per job, tax estimate only on W-2 pay, yearly Tax time summary + CSV, list of outings missing miles (Dec 27)
+- [x] Repo made public with a single clean commit, generic sample data (Dec 27)
+- [x] CLAUDE.md + docs/ (memory log, app overview, pre-release checklist) (Dec 28)
 
 ---
 
 ## Phase 1: Phone polish, for me (Dec 26–28)
 
-- [ ] Date and Hours boxes still overlap on iPhone: confirm on the latest version, then make the fix sturdier
+- [x] Date and Hours boxes overlap on iPhone: fixed, confirmed on the phone (Dec 28)
 - [x] ☰ menu button instead of six tabs across the top (Dec 25)
-- [ ] Always-visible "+" button for fast logging
-- [ ] Edit for bills and reminders
-- [ ] Test on iPhone: safe areas, keyboard covering inputs, tap targets
-- [ ] Fixes from my screenshots
+- [x] Always-visible "+" button for fast logging (Dec 28)
+- [x] Edit for bills and reminders (Dec 28)
+- [x] Test on iPhone: safe areas, keyboard covering inputs, tap targets (Dec 28, used it daily)
+- [x] Fixes from my screenshots
+- [x] New look: ivory white, chalk white and olive green (Dec 28)
+- [ ] New app icon: embroidered $ patch (waiting on the image file)
 
 ## Phase 2: Income sources for everyone (Dec 29 – Jan 4)
 
@@ -55,7 +61,7 @@ The core rework. "Gigs" become **income sources** that each person creates and m
   - **Per job / gig:** log what each outing paid; optional batches, stops, times and miles
   - **One-time / irregular:** log an amount whenever it comes in (nanny paystub, gift, refund)
 - [ ] **Salary paychecks appear by themselves** as "expected" on each payday; one tap for "it landed" (adjust the amount if a bonus or overtime changed it)
-- [ ] Per source: taxes withheld already (W-2) or set money aside (1099), so the tax estimate only applies where it should
+- [x] Per source: taxes withheld already (W-2) or paid in full (1099), so the tax estimate only applies where it should (Dec 27, on the Taxes page; optional "set aside %" for 1099 not built)
 - [ ] Move my current gigs (Amazon, Instacart, Shipt, DataAnnotation) into the new setup without losing any history
 - [ ] **Simpler Home:** money in, money out, what's left, plus upcoming paychecks and bills
 - [ ] Remove "can I afford gas until payday?" from the defaults; keep the Waterbury/Hartford commute comparison only as my own optional setting, or drop it

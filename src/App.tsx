@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { BrowserRouter, NavLink, Route, Routes, useLocation } from "react-router-dom"
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from "react-router-dom"
 import { supabase } from "./lib/supabase"
 import { useSession } from "./lib/useSession"
 import { DataProvider } from "./lib/DataProvider"
@@ -111,10 +111,10 @@ export function Shell() {
       </header>
 
       {/* Tap outside the menu to close it */}
-      {menuOpen && <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-20 bg-black/50" />}
+      {menuOpen && <button type="button" aria-label="Close menu" onClick={() => setMenuOpen(false)} className="fixed inset-0 z-20 bg-black/25" />}
 
       {/* max-w-2xl keeps it readable on a wide laptop screen; full width on a phone. */}
-      <main className="mx-auto max-w-2xl p-4 pb-[calc(3rem+env(safe-area-inset-bottom))] sm:p-6">
+      <main className="mx-auto max-w-2xl p-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:p-6">
         {error && <p className="mb-4 rounded-lg bg-expense/10 p-3 text-sm text-expense">Database error: {error}</p>}
         <Routes>
           <Route path="/" element={<Home />} />
@@ -126,7 +126,52 @@ export function Shell() {
           <Route path="/taxes" element={<Taxes />} />
         </Routes>
       </main>
+
+      {/* The Log screen already has the forms, so the + button only shows elsewhere. */}
+      {pathname !== "/log" && <QuickAdd />}
     </div>
+  )
+}
+
+const quickKinds = [
+  { kind: "shift", label: "Shift" },
+  { kind: "expense", label: "Spent" },
+  { kind: "gas", label: "Gas" },
+  { kind: "transfer", label: "Transfer" },
+  { kind: "payment", label: "Got paid" },
+]
+
+/** Floating + button, bottom right: tap it, pick what to log, and the form opens. */
+function QuickAdd() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      {open && <button type="button" aria-label="Close" onClick={() => setOpen(false)} className="fixed inset-0 z-40 bg-black/25" />}
+      <div className="fixed right-4 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-end gap-2">
+        {open &&
+          quickKinds.map((k) => (
+            <Link
+              key={k.kind}
+              to={`/log?kind=${k.kind}`}
+              onClick={() => setOpen(false)}
+              className="rounded-full border border-line bg-card px-5 py-3 text-base font-semibold text-ink shadow-md"
+            >
+              {k.label}
+            </Link>
+          ))}
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? "Close quick log" : "Quick log"}
+          aria-expanded={open}
+          className="flex h-14 w-14 items-center justify-center rounded-full bg-accent text-surface shadow-lg shadow-accent/30"
+        >
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true" className={`transition-transform ${open ? "rotate-45" : ""}`}>
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+    </>
   )
 }
 

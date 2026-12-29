@@ -56,7 +56,7 @@ export default function Goal() {
 
   return (
     <div className="space-y-5">
-      <section className="rounded-3xl bg-gradient-to-br from-[#3a2f0c] to-goal-soft p-6 ring-1 ring-goal/30">
+      <section className="rounded-3xl bg-gradient-to-br from-[#ece0bb] to-goal-soft p-6 ring-1 ring-goal/30">
         <p className="text-sm font-semibold tracking-wide text-goal uppercase">Winter break goal</p>
         <p className="mt-2 flex flex-wrap items-baseline gap-x-2 text-4xl font-extrabold text-ink tabular-nums sm:text-5xl">
           {signed(s.profit)}
@@ -66,7 +66,7 @@ export default function Goal() {
         {/* The progress bar, with milestone ticks at 25/50/75% */}
         <div className="relative mt-5 h-6 overflow-hidden rounded-full bg-surface ring-1 ring-goal/30">
           <div
-            className="h-full rounded-full bg-gradient-to-r from-goal-deep to-goal shadow-[0_0_20px_rgba(245,197,66,0.5)] transition-[width] duration-700"
+            className="h-full rounded-full bg-gradient-to-r from-goal-deep to-goal shadow-[0_0_12px_rgba(154,116,25,0.35)] transition-[width] duration-700"
             style={{ width: `${pct}%` }}
           />
           {[25, 50, 75].map((m) => (

@@ -7,7 +7,7 @@ import {
   accountValue, daysBetween, displayBalance, formatCents, parseDollars, shortDate, signed, totalCapital,
 } from "../lib/money"
 import { Card, Field, SubmitButton, inputClass } from "../components/ui"
-import type { Account } from "../types"
+import type { Account, Bill } from "../types"
 
 const GAS_PER_DAY = 1000 // $10/day commute estimate from the chatlog ($8-12 from Waterbury)
 
@@ -127,6 +127,7 @@ function Bills({ data }: { data: AppData }) {
   const [amount, setAmount] = useState("")
   const [due, setDue] = useState("")
   const [busy, setBusy] = useState(false)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const t = today()
   const unpaid = data.bills.filter((b) => !b.paid)
   const paid = data.bills.filter((b) => b.paid)
@@ -163,6 +164,7 @@ function Bills({ data }: { data: AppData }) {
       {unpaid.length === 0 && <p className="text-sm text-muted">Nothing due. Add your Jan 26 card bill once the statement posts.</p>}
       <ul className="divide-y divide-line">
         {unpaid.map((b) => {
+          if (b.id === editingId) return <BillEdit key={b.id} bill={b} onDone={() => setEditingId(null)} />
           const days = daysBetween(t, b.due_date)
           return (
             <li key={b.id} className="flex items-center justify-between gap-3 py-3">
@@ -174,9 +176,14 @@ function Bills({ data }: { data: AppData }) {
               </div>
               <div className="text-right">
                 <p className="font-semibold text-expense tabular-nums">{formatCents(b.amount)}</p>
-                <button onClick={() => setPaid(b.id, true)} className="text-xs font-medium text-revenue">
-                  Mark paid
-                </button>
+                <div className="flex justify-end gap-3 text-xs">
+                  <button onClick={() => setEditingId(b.id)} className="py-1 font-medium text-accent">
+                    Edit
+                  </button>
+                  <button onClick={() => setPaid(b.id, true)} className="py-1 font-medium text-revenue">
+                    Mark paid
+                  </button>
+                </div>
               </div>
             </li>
           )
@@ -239,6 +246,64 @@ function Bills({ data }: { data: AppData }) {
         </details>
       )}
     </Card>
+  )
+}
+
+/** A bill row turned into a small form: change name, amount or due date, or delete it. */
+function BillEdit({ bill, onDone }: { bill: Bill; onDone: () => void }) {
+  const { reload } = useData()
+  const [name, setName] = useState(bill.name)
+  const [amount, setAmount] = useState((bill.amount / 100).toFixed(2))
+  const [due, setDue] = useState(bill.due_date)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function save(e: FormEvent) {
+    e.preventDefault()
+    const cents = parseDollars(amount)
+    if (!name.trim()) return setError("Enter a name.")
+    if (!cents || cents <= 0) return setError("Enter an amount.")
+    if (!due) return setError("Pick a due date.")
+    setBusy(true)
+    const { error } = await supabase.from("bills").update({ name: name.trim(), amount: cents, due_date: due }).eq("id", bill.id)
+    setBusy(false)
+    if (error) return setError(error.message)
+    await reload()
+    onDone()
+  }
+
+  async function remove() {
+    if (!confirm(`Delete "${bill.name}"?`)) return
+    const { error } = await supabase.from("bills").delete().eq("id", bill.id)
+    if (error) return setError(error.message)
+    await reload()
+    onDone()
+  }
+
+  return (
+    <li className="py-3">
+      <form onSubmit={save} className="space-y-3 rounded-2xl border border-accent bg-field/50 p-3">
+        <Field label="Bill">
+          <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Amount">
+            <input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} className={inputClass} />
+          </Field>
+          <Field label="Due">
+            <input type="date" value={due} onChange={(e) => setDue(e.target.value)} className={inputClass} />
+          </Field>
+        </div>
+        {error && <p className="rounded-lg bg-expense/10 p-2 text-sm text-expense">{error}</p>}
+        <div className="flex items-center gap-3">
+          <button disabled={busy} className="flex-1 rounded-xl bg-accent py-2.5 font-semibold text-surface disabled:opacity-60">
+            {busy ? "Saving..." : "Save"}
+          </button>
+          <button type="button" onClick={onDone} className="px-2 text-sm text-muted">Cancel</button>
+          <button type="button" onClick={remove} className="px-2 text-sm text-expense">Delete</button>
+        </div>
+      </form>
+    </li>
   )
 }
 

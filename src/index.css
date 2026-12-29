@@ -1,35 +1,35 @@
 @import "tailwindcss";
 
 /*
-  Theme: dark green, after the green Envato finance UI.
+  Theme: ivory white, chalk white and olive green, after the embroidered $ patch icon.
   Every color has a ROLE name, so restyling later means editing only this block.
 */
 @theme {
-  /* surfaces, darkest to lightest */
-  --color-surface: #07130e;    /* page background */
-  --color-card: #0f2219;       /* cards */
-  --color-field: #142c21;      /* inputs, unselected pills */
-  --color-track: #1b3629;      /* empty part of bars */
-  --color-line: #1f3b2d;       /* borders, dividers */
+  /* surfaces */
+  --color-surface: #f2f0e6;    /* page background: chalk white */
+  --color-card: #fffdf4;       /* cards: ivory white */
+  --color-field: #f8f5ea;      /* inputs, unselected pills */
+  --color-track: #e6e2d1;      /* empty part of bars */
+  --color-line: #dcd7c3;       /* borders, dividers */
 
-  /* text */
-  --color-ink: #ecfdf3;        /* main text */
-  --color-ink-soft: #b7d3c4;   /* secondary text */
-  --color-muted: #7fa392;      /* labels, hints */
-  --color-faint: #5b7a6b;      /* least important */
+  /* text: charcoal, like the patch's ring */
+  --color-ink: #2d2e25;        /* main text */
+  --color-ink-soft: #505244;   /* secondary text */
+  --color-muted: #75776a;      /* labels, hints */
+  --color-faint: #9c9d8d;      /* least important */
 
-  /* money roles (you picked these) */
-  --color-revenue: #10b981;      /* dark green: everything you earned */
-  --color-profit: #86efac;       /* light green: what you kept */
-  --color-profit-text: #86efac;
-  --color-expense: #f87171;      /* red: money going out */
-  --color-accent: #4ade80;       /* neon green for buttons and highlights */
-  --color-lime: #a3e635;
+  /* money roles */
+  --color-revenue: #55692a;      /* olive: everything you earned */
+  --color-profit: #7d9440;       /* light olive: what you kept (bars) */
+  --color-profit-text: #4f6324;  /* what you kept (text) */
+  --color-expense: #b04a32;      /* terracotta: money going out */
+  --color-accent: #5c6e2c;       /* olive green for buttons and highlights */
+  --color-lime: #8b9d55;         /* light olive, end of gradients */
 
-  /* goal */
-  --color-goal: #f5c542;
-  --color-goal-deep: #b8860b;
-  --color-goal-soft: #2a2410;
+  /* goal: antique gold */
+  --color-goal: #9a7419;
+  --color-goal-deep: #7a5a10;
+  --color-goal-soft: #f4ecd3;
 }
 
 html, body, #root {
@@ -41,23 +41,21 @@ body {
   background-color: var(--color-surface);
   /* Tiled $ signs, very faint, slightly rotated. An SVG drawn inline as a data URL. */
   background-image:
-    radial-gradient(ellipse at top, rgb(74 222 128 / 0.10), transparent 60%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%234ade80' fill-opacity='0.045' font-family='Arial,sans-serif' font-weight='700'%3E%3Ctext x='12' y='44' font-size='34' transform='rotate(-15 24 34)'%3E%24%3C/text%3E%3Ctext x='72' y='104' font-size='26' transform='rotate(12 80 96)'%3E%24%3C/text%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(ellipse at top, rgb(92 110 44 / 0.08), transparent 60%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cg fill='%235c6e2c' fill-opacity='0.05' font-family='Arial,sans-serif' font-weight='700'%3E%3Ctext x='12' y='44' font-size='34' transform='rotate(-15 24 34)'%3E%24%3C/text%3E%3Ctext x='72' y='104' font-size='26' transform='rotate(12 80 96)'%3E%24%3C/text%3E%3C/g%3E%3C/svg%3E");
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Date picker icon is black by default; make it visible on dark. */
-input[type="date"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.8);
-}
-
-/* The browser's own controls (scrollbars, date pickers) in dark style. */
+/* The browser's own controls (scrollbars, date pickers) in light style. */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 /*
+  KEEP THIS BLOCK: confirmed working on iPhone (Dec 28). Without it, Date/Hours
+  and Left home/Got back overlap on iPhone Safari.
+
   iPhone Safari gives date/time inputs a fixed minimum width that ignores the
   grid, so two side by side overlap. Drop the native styling, let them shrink,
   keep the text left-aligned, and give them the same height as other inputs
@@ -73,7 +71,4 @@ input[type="time"] {
 }
 input::-webkit-date-and-time-value {
   text-align: left;
-}
-input[type="time"]::-webkit-calendar-picker-indicator {
-  filter: invert(0.8);
 }

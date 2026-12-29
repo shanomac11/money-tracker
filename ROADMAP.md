@@ -54,15 +54,15 @@ The app started out built around my income (Amazon DSP, Instacart, Shipt, a Wate
 
 The core rework. "Gigs" become **income sources** that each person creates and manages themselves.
 
-- [ ] **Income sources screen:** add, edit and archive your own sources (archiving keeps their history)
-- [ ] **Pay types**, chosen per source:
+- [x] **Income sources screen:** add, edit and archive your own sources (archiving keeps their history) (Dec 28)
+- [x] **Pay types**, chosen per source (Dec 28):
   - **Salary / fixed paycheck:** take-home per check, schedule (weekly / bi-weekly / semi-monthly / monthly), next payday, deposit account
   - **Hourly:** rate, optional 1.5x overtime past 40 hrs/week
   - **Per job / gig:** log what each outing paid; optional batches, stops, times and miles
   - **One-time / irregular:** log an amount whenever it comes in (nanny paystub, gift, refund)
-- [ ] **Salary paychecks appear by themselves** as "expected" on each payday; one tap for "it landed" (adjust the amount if a bonus or overtime changed it)
+- [x] **Salary paychecks record themselves** on each payday into the deposit account; edit the entry if the amount was different (Dec 28)
 - [x] Per source: taxes withheld already (W-2) or paid in full (1099), so the tax estimate only applies where it should (Dec 27, on the Taxes page; optional "set aside %" for 1099 not built)
-- [ ] Move my current gigs (Amazon, Instacart, Shipt, DataAnnotation) into the new setup without losing any history
+- [x] Move my current gigs into the new setup without losing any history (they carried over as-is, Dec 28)
 - [ ] **Simpler Home:** money in, money out, what's left, plus upcoming paychecks and bills
 - [x] Removed "can I afford gas until payday?" (Dec 28)
 - [ ] Waterbury/Hartford commute comparison: make it my own optional setting (Phase 3), or drop it
@@ -74,7 +74,7 @@ The core rework. "Gigs" become **income sources** that each person creates and m
 - [ ] **Turn sections on or off:** Gas & car, Gig stats, Goal, Subscriptions, Reminders
 - [ ] Invite-only sign-up (public sign-up stays off; add people from Supabase > Authentication > Invite user)
 - [ ] Password reset flow
-- [ ] Cross-user safety: make sure no entry can point at another user's accounts or income sources (composite foreign keys or RLS checks on inserts)
+- [x] Cross-user safety: no entry can point at another user's accounts or income sources (same-user foreign keys, 0009, Dec 28)
 - [ ] Weekly automatic backup (scheduled `pg_dump` via GitHub Action, kept somewhere private), plus the in-app CSV export
 - [ ] Privacy note in the app: what's stored and who can see it (only you; I can technically see it as the database owner, and the note says so)
 

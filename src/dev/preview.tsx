@@ -15,8 +15,9 @@ const sample: AppData = {
     { id: "brk", name: "Brokerage", kind: "brokerage", opening_balance: 100000, opening_date: d },
   ],
   gigs: [
-    { id: "amz", name: "Amazon DSP", pay_type: "hourly", hourly_rate: 2300, overtime_eligible: true, taxes_withheld: true },
-    { id: "ic", name: "Instacart", pay_type: "per_job", hourly_rate: null, overtime_eligible: false, taxes_withheld: false },
+    { id: "amz", name: "Amazon DSP", pay_type: "hourly", hourly_rate: 2300, overtime_eligible: true, taxes_withheld: true, paycheck_amount: null, pay_schedule: null, next_payday: null, deposit_account_id: null, archived: false },
+    { id: "ic", name: "Instacart", pay_type: "per_job", hourly_rate: null, overtime_eligible: false, taxes_withheld: false, paycheck_amount: null, pay_schedule: null, next_payday: null, deposit_account_id: null, archived: false },
+    { id: "acct", name: "Office job", pay_type: "salary", hourly_rate: null, overtime_eligible: false, taxes_withheld: true, paycheck_amount: 120000, pay_schedule: "biweekly", next_payday: "2027-01-08", deposit_account_id: "chk", archived: false },
   ],
   shifts: [
     { id: "s1", gig_id: "amz", date: "2026-12-23", hours: 8, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: null, commute_from: "waterbury", notes: "Onboarding", paid: true, bonus: false },

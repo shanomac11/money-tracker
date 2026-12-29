@@ -26,14 +26,29 @@ export type Account = {
   opening_date: ISODate
 }
 
-/** A job or side hustle. */
+export type PayType = "salary" | "hourly" | "per_job" | "one_time"
+export type PaySchedule = "weekly" | "biweekly" | "semimonthly" | "monthly"
+
+/**
+ * An income source (the table is still called `gigs`).
+ * - salary: fixed take-home paycheck on a schedule, recorded automatically on payday
+ * - hourly: rate x hours from logged shifts
+ * - per_job: what each logged outing paid (Instacart, Shipt)
+ * - one_time: irregular amounts, logged as income when they come in
+ */
 export type Gig = {
   id: Id
-  name: string // "Amazon DSP", "Instacart"
-  pay_type: "hourly" | "per_job" // Instacart/Shipt pay per batch, not per hour
-  hourly_rate: Cents | null // only for hourly gigs
+  name: string // "Amazon DSP", "Instacart", "Accounting job"
+  pay_type: PayType
+  hourly_rate: Cents | null // only for hourly
   overtime_eligible: boolean // W-2 jobs (Amazon DSP) get 1.5x over 40 hrs/week
   taxes_withheld: boolean // W-2: tax estimate is subtracted. 1099/gig (Instacart): shown in full
+  // salary only:
+  paycheck_amount: Cents | null // take-home per check
+  pay_schedule: PaySchedule | null
+  next_payday: ISODate | null
+  deposit_account_id: Id | null
+  archived: boolean // hidden from forms, history kept
 }
 
 /** Work you did. Pay is calculated for hourly gigs, typed in for per_job. */

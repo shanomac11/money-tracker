@@ -168,7 +168,8 @@ export function mpgHistory(expenses: Expense[]): { date: ISODate; mpg: number; c
 export type Range = { from: ISODate; to: ISODate }
 
 export type Summary = {
-  earned: Cents // pay before tax, from shifts
+  earned: Cents // shift pay (before tax) + salary and one-time income received
+  fromPaychecks: Cents // the salary / one-time part of earned (already take-home)
   takeHome: Cents // earned minus the tax estimate
   taxEstimate: Cents // tax rate * pay from jobs that withhold taxes (W-2) only
   gas: Cents
@@ -188,11 +189,18 @@ export function summarize(
   expenses: Expense[],
   taxRate: number,
   range: Range,
+  payments: Payment[] = [],
 ): Summary {
   const inRange = (d: ISODate) => d >= range.from && d <= range.to
   const pay = payByShift(shifts, gigs) // computed over ALL shifts so weekly overtime is right
   const rangeShifts = shifts.filter((s) => inRange(s.date))
-  const earned = rangeShifts.reduce((sum, s) => sum + (pay.get(s.id) ?? 0), 0)
+  // Salary and one-time sources have no shifts: their income is the payments received.
+  // (Hourly and per-job paychecks are left out, since their shifts already count.)
+  const paycheckSources = new Set(gigs.filter((g) => g.pay_type === "salary" || g.pay_type === "one_time").map((g) => g.id))
+  const fromPaychecks = payments
+    .filter((p) => p.status === "received" && p.gig_id && paycheckSources.has(p.gig_id) && inRange(p.received_date ?? p.expected_date))
+    .reduce((sum, p) => sum + p.amount, 0)
+  const earned = rangeShifts.reduce((sum, s) => sum + (pay.get(s.id) ?? 0), 0) + fromPaychecks
   // Only W-2 jobs take taxes out. 1099 pay (Instacart) is counted in full;
   // taxes on it are settled at tax time, outside the app.
   const withheld = new Set(gigs.filter((g) => g.taxes_withheld).map((g) => g.id))
@@ -205,6 +213,7 @@ export function summarize(
   const profit = takeHome - gas
   return {
     earned,
+    fromPaychecks,
     takeHome,
     taxEstimate,
     gas,

@@ -20,7 +20,7 @@ export default function Goal() {
   const s = summarize(data.shifts, data.gigs, data.expenses, taxRate, {
     from: settings.break_start,
     to: settings.break_end,
-  })
+  }, data.payments)
 
   const goal = settings.goal
   const left = Math.max(0, goal - s.profit) // chatlog: left to goal = max(0, goal - profit so far)

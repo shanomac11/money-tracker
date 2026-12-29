@@ -4,10 +4,10 @@ A daily log, newest first. Each day gets 4 to 5 lines: Done, Decided, Problems, 
 Entries before Dec 27 come from the original commit history, which was squashed into one commit on Dec 27. The full history is in a local backup (`~/money-tracker-history-backup.bundle`), not on GitHub.
 
 ## 2026-12-28
-- **Done:** Added CLAUDE.md and the docs/ folder (memory.md, app.md, checklist.md); rebuilt this log from git history. Phase 1 finished: floating "+" quick-log button, edit for bills and reminders, new ivory / chalk / olive light theme.
-- **Decided:** The iPhone date/time input CSS in src/index.css is confirmed working; keep it. The owner has used the iPhone app enough to call it tested. New icon: an embroidered $ patch (olive ring, ivory center, charcoal $), drawn as SVG and inspired by the owner's picture. Earned money stays green (olive green). No automated tests yet, so "test" means build + lint + docs/checklist.md.
-- **Problems:** Owner confirmed none of the sample numbers are real. Foreign keys don't check same-user ownership. A new user gets an empty app.
-- **Next:** Phase 2: income sources.
+- **Done:** Phase 2 started: removed "gas until payday"; migration 0009 (salary / one-time pay types, salary schedule, archive, same-user foreign keys) run; Income page; salary paychecks record themselves on payday; "Expected / It landed / Got paid" became "Pending / Mark received / Income"; salary and one-time income count in Earned. Earlier: added CLAUDE.md and the docs/ folder (memory.md, app.md, checklist.md); rebuilt this log from git history. Phase 1 finished: floating "+" quick-log button, edit for bills and reminders, new ivory / chalk / olive light theme.
+- **Decided:** The iPhone date/time input CSS in src/index.css is confirmed working; keep it. The owner has used the iPhone app enough to call it tested. New icon: an embroidered $ patch (olive ring, ivory center, charcoal $), drawn as SVG and inspired by the owner's picture. Earned money stays green (olive green). No automated tests yet, so "test" means build + lint + docs/checklist.md. Salary paychecks record automatically (direct deposit) instead of asking for confirmation; the wording is now Pending / Received / Mark received.
+- **Problems:** Owner confirmed none of the sample numbers are real. A new user still gets an empty app (Phase 3 setup screen).
+- **Next:** Phase 2, last push: a simpler Home (money in, money out, what's left, upcoming paychecks and bills).
 
 ## 2026-12-27
 - **Done:** Taxes page: W-2 vs 1099 per job, tax estimate only on W-2 pay, yearly Tax time summary with CSV and an outings-missing-miles list (0008). Swapped sample data and examples to generic names and amounts. Squashed git history to one commit and made the repo public.

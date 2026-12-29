@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react"
-import { useSearchParams } from "react-router-dom"
+import { Link, useSearchParams } from "react-router-dom"
 import { supabase } from "../lib/supabase"
 import { useData, type AppData } from "../lib/useData"
 import { formatHours, formatTime, hoursBetween, today } from "../lib/dates"
@@ -14,7 +14,7 @@ const kinds: { value: Kind; label: string }[] = [
   { value: "expense", label: "Spent" },
   { value: "gas", label: "Gas" },
   { value: "transfer", label: "Transfer" },
-  { value: "payment", label: "Got paid" },
+  { value: "payment", label: "Income" },
 ]
 
 /** The entry being edited. The form for its kind opens filled in with this row. */
@@ -141,7 +141,11 @@ const accountOptions = (accounts: Account[]) =>
 function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
   const { save, busy, error, setError, saved } = useSave()
   const str = (v: number | null | undefined) => (v === null || v === undefined ? "" : String(Number(v)))
-  const [gigId, setGigId] = useState(edit?.gig_id ?? data.gigs[0]?.id ?? "")
+  // Shifts are for hourly and per-job sources. Archived ones are hidden, except the one being edited.
+  const shiftSources = data.gigs.filter(
+    (g) => (g.pay_type === "hourly" || g.pay_type === "per_job") && (!g.archived || g.id === edit?.gig_id),
+  )
+  const [gigId, setGigId] = useState(edit?.gig_id ?? shiftSources[0]?.id ?? "")
   const [date, setDate] = useState(edit?.date ?? today())
   const [hours, setHours] = useState(str(edit?.hours))
   const [batches, setBatches] = useState(str(edit?.batches))
@@ -168,6 +172,7 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
 
   async function submit(e: FormEvent) {
     e.preventDefault()
+    if (!gig) return setError("Pick a job.")
     if (entry === "bonus") {
       if (!payCents || payCents <= 0) return setError("Enter the bonus amount.")
       const ok = await save("shifts", {
@@ -241,10 +246,19 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
     }
   }
 
+  if (shiftSources.length === 0) {
+    return (
+      <p className="text-sm text-muted">
+        Shifts are for hourly and per-job work. Add one on the <Link to="/income" className="font-semibold text-accent">Income</Link> page,
+        or log a paycheck or one-time payment under Income.
+      </p>
+    )
+  }
+
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Job">
-        <Pills options={data.gigs.map((g) => ({ value: g.id, label: g.name }))} value={gigId} onChange={setGigId} />
+        <Pills options={shiftSources.map((g) => ({ value: g.id, label: g.name }))} value={gigId} onChange={setGigId} />
       </Field>
       <Field label="What is it?">
         <Pills
@@ -533,8 +547,8 @@ function PaymentForm({ data, edit, onDone }: FormProps<Payment>) {
       <Field label="Status">
         <Pills
           options={[
-            { value: "received", label: "Got it" },
-            { value: "expected", label: "Coming" },
+            { value: "received", label: "Received" },
+            { value: "expected", label: "Pending" },
           ]}
           value={status}
           onChange={setStatus}
@@ -542,27 +556,30 @@ function PaymentForm({ data, edit, onDone }: FormProps<Payment>) {
       </Field>
       <Field label="From">
         <Pills
-          options={[...data.gigs.map((g) => ({ value: g.id, label: g.name })), { value: "none", label: "Other" }]}
+          options={[
+            ...data.gigs.filter((g) => !g.archived || g.id === edit?.gig_id).map((g) => ({ value: g.id, label: g.name })),
+            { value: "none", label: "Other" },
+          ]}
           value={gigId}
           onChange={setGigId}
         />
       </Field>
-      <Field label="Amount that lands (after taxes)">
+      <Field label="Amount received (after taxes)">
         <input inputMode="decimal" placeholder="$0.00" required value={amount} onChange={(e) => setAmount(e.target.value)} className={`${inputClass} text-2xl font-semibold text-revenue`} />
       </Field>
       <Field label="Into">
         <Pills options={accounts} value={accountId} onChange={setAccountId} />
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label={status === "received" ? "Date received" : "Expected date"}>
+        <Field label={status === "received" ? "Date received" : "Due date"}>
           <input type="date" required value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} />
         </Field>
         <Field label="Label">
-          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Birthday cash" className={inputClass} />
+          <input value={label} onChange={(e) => setLabel(e.target.value)} placeholder="e.g. Paycheck, refund" className={inputClass} />
         </Field>
       </div>
       <Status error={error} saved={saved} />
-      <SubmitButton busy={busy}>{edit ? "Save changes" : status === "received" ? "Log payment" : "Add expected payment"}</SubmitButton>
+      <SubmitButton busy={busy}>{edit ? "Save changes" : status === "received" ? "Log income" : "Add pending income"}</SubmitButton>
     </form>
   )
 }
@@ -625,7 +642,7 @@ function Recent({ data, onEdit, editingId }: { data: AppData; onEdit: (e: Editin
     ...data.payments.map((p): Entry => ({
       table: "payments", id: p.id, date: p.received_date ?? p.expected_date,
       title: p.label,
-      detail: p.status === "expected" ? `Expected · into ${accountName(p.account_id)}` : `Into ${accountName(p.account_id)}`,
+      detail: p.status === "expected" ? `Pending · into ${accountName(p.account_id)}` : `Into ${accountName(p.account_id)}`,
       amount: `+${formatCents(p.amount)}`, color: p.status === "expected" ? "text-faint" : "text-revenue",
       expected: p.status === "expected",
       edit: { kind: "payment", row: p },

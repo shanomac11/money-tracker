@@ -26,13 +26,13 @@ export default function Home() {
   const settings = data.settings ?? DEFAULT_SETTINGS
   const taxRate = Number(settings.tax_rate)
   const range = rangeFor(period, settings)
-  const s = summarize(data.shifts, data.gigs, data.expenses, taxRate, range)
+  const s = summarize(data.shifts, data.gigs, data.expenses, taxRate, range, data.payments)
   const yours = totalCapital(data.accounts, data)
-  const coming = data.payments.filter((p) => p.status === "expected").reduce((t, p) => t + p.amount, 0)
+  const pending = data.payments.filter((p) => p.status === "expected").reduce((t, p) => t + p.amount, 0)
   const brk = summarize(data.shifts, data.gigs, data.expenses, taxRate, {
     from: settings.break_start,
     to: settings.break_end,
-  })
+  }, data.payments)
   // Paying the card moves money you already have; it is not new spending.
   const creditIds = new Set(data.accounts.filter((a) => a.kind === "credit").map((a) => a.id))
   const cardPaid = data.transfers
@@ -49,11 +49,11 @@ export default function Home() {
         <p className="mt-1 text-5xl font-extrabold tracking-tight tabular-nums">{signed(yours)}</p>
         <p className="mt-2 text-sm opacity-80">
           Cash + checking - card owed. Brokerage not included.
-          {coming > 0 && (
+          {pending > 0 && (
             <>
               {" "}
-              <span className="font-semibold">{formatCents(coming)} coming</span>, so{" "}
-              <span className="font-semibold">{signed(yours + coming)}</span> once it lands.
+              <span className="font-semibold">{formatCents(pending)} pending</span>, so{" "}
+              <span className="font-semibold">{signed(yours + pending)}</span> once received.
             </>
           )}
         </p>
@@ -134,7 +134,7 @@ function Unpaid({ data }: { data: AppData }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">Hourly pay is before tax. To add the money to your balance, log it under Log &gt; Got paid.</p>
+      <p className="mt-2 text-xs text-muted">Hourly pay is before tax. To add the money to your balance, log it under Log &gt; Income.</p>
     </Card>
   )
 }
@@ -183,6 +183,13 @@ function DailyChart({ data, range }: { data: AppData; range: Range }) {
   const pay = payByShift(data.shifts, data.gigs)
   const earnedOn = new Map<string, number>()
   for (const s of data.shifts) earnedOn.set(s.date, (earnedOn.get(s.date) ?? 0) + (pay.get(s.id) ?? 0))
+  // Salary and one-time income count on the day received (same rule as summarize).
+  const paycheckSources = new Set(data.gigs.filter((g) => g.pay_type === "salary" || g.pay_type === "one_time").map((g) => g.id))
+  for (const p of data.payments) {
+    if (p.status !== "received" || !p.gig_id || !paycheckSources.has(p.gig_id)) continue
+    const d = p.received_date ?? p.expected_date
+    earnedOn.set(d, (earnedOn.get(d) ?? 0) + p.amount)
+  }
   const spentOn = new Map<string, number>()
   for (const e of data.expenses) spentOn.set(e.date, (spentOn.get(e.date) ?? 0) + e.amount)
   const max = Math.max(1, ...days.map((d) => Math.max(earnedOn.get(d) ?? 0, spentOn.get(d) ?? 0)))

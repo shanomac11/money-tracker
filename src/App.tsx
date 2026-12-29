@@ -12,14 +12,16 @@ import Money from "./screens/Money"
 import Goal from "./screens/Goal"
 import Reminders from "./screens/Reminders"
 import Taxes from "./screens/Taxes"
+import Income from "./screens/Income"
 import { dueCount } from "./lib/reminders"
 
 
 const tabs = [
   { to: "/", label: "Home" },
   { to: "/log", label: "Log" },
-  { to: "/gas", label: "Gas" },
+  { to: "/income", label: "Income" },
   { to: "/money", label: "Money" },
+  { to: "/gas", label: "Gas" },
   { to: "/goal", label: "Goal" },
   { to: "/reminders", label: "Reminders" },
   { to: "/taxes", label: "Taxes" },
@@ -124,6 +126,7 @@ export function Shell() {
           <Route path="/goal" element={<Goal />} />
           <Route path="/reminders" element={<Reminders />} />
           <Route path="/taxes" element={<Taxes />} />
+          <Route path="/income" element={<Income />} />
         </Routes>
       </main>
 
@@ -138,7 +141,7 @@ const quickKinds = [
   { kind: "expense", label: "Spent" },
   { kind: "gas", label: "Gas" },
   { kind: "transfer", label: "Transfer" },
-  { kind: "payment", label: "Got paid" },
+  { kind: "payment", label: "Income" },
 ]
 
 /** Floating + button, bottom right: tap it, pick what to log, and the form opens. */

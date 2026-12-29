@@ -256,14 +256,21 @@ function BillEdit({ bill, onDone }: { bill: Bill; onDone: () => void }) {
   )
 }
 
-// ---------- expected pay ----------
+// ---------- upcoming income ----------
 
 function Coming({ data }: { data: AppData }) {
   const { reload } = useData()
-  const expected = data.payments
+  const accountName = (id: string | null) => data.accounts.find((a) => a.id === id)?.name.replace(/\s*\(.*\)/, "") ?? ""
+  // Salary paychecks: the next payday of each active source. They record themselves on the day.
+  const paychecks = data.gigs
+    .filter((g) => g.pay_type === "salary" && !g.archived && g.next_payday && g.paycheck_amount)
+    .map((g) => ({ id: g.id, label: g.name, amount: g.paycheck_amount!, date: g.next_payday!, account: g.deposit_account_id, auto: true }))
+  // Anything logged by hand as pending.
+  const pending = data.payments
     .filter((p) => p.status === "expected")
-    .sort((a, b) => a.expected_date.localeCompare(b.expected_date))
-  const total = expected.reduce((s, p) => s + p.amount, 0)
+    .map((p) => ({ id: p.id, label: p.label, amount: p.amount, date: p.expected_date, account: p.account_id, auto: false }))
+  const rows = [...paychecks, ...pending].sort((a, b) => a.date.localeCompare(b.date))
+  const total = rows.reduce((s, r) => s + r.amount, 0)
 
   async function received(id: string) {
     const { error } = await supabase.from("payments").update({ status: "received", received_date: today() }).eq("id", id)
@@ -273,29 +280,40 @@ function Coming({ data }: { data: AppData }) {
 
   return (
     <Card
-      title="Money coming"
+      title="Upcoming income"
       right={<Link to="/log?kind=payment" className="text-sm font-medium text-revenue">+ Add</Link>}
     >
-      {expected.length === 0 && <p className="text-sm text-muted">Nothing expected yet. Birthday cash, Amazon paychecks and the school refund go here.</p>}
+      {rows.length === 0 && (
+        <p className="text-sm text-muted">
+          Nothing upcoming. Salary paychecks appear here once you add them on the <Link to="/income" className="font-medium text-accent">Income</Link> page.
+        </p>
+      )}
       <ul className="divide-y divide-line">
-        {expected.map((p) => (
-          <li key={p.id} className="flex items-center justify-between py-3">
-            <div>
-              <p className="font-medium">{p.label}</p>
-              <p className="text-xs text-muted">Expected {shortDate(p.expected_date)}</p>
+        {rows.map((r) => (
+          <li key={r.id} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="truncate font-medium">{r.label}</p>
+              <p className="text-xs text-muted">
+                {new Date(r.date + "T00:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                {r.account && ` → ${accountName(r.account)}`}
+              </p>
             </div>
-            <div className="text-right">
-              <p className="font-semibold text-muted tabular-nums">+{formatCents(p.amount)}</p>
-              <button onClick={() => received(p.id)} className="text-xs font-medium text-revenue">
-                It landed
-              </button>
+            <div className="shrink-0 text-right">
+              <p className="font-semibold text-revenue tabular-nums">+{formatCents(r.amount)}</p>
+              {r.auto ? (
+                <p className="text-xs text-muted">Recorded on payday</p>
+              ) : (
+                <button onClick={() => received(r.id)} className="py-1 text-xs font-medium text-accent">
+                  Mark received
+                </button>
+              )}
             </div>
           </li>
         ))}
       </ul>
-      {expected.length > 0 && (
+      {rows.length > 0 && (
         <p className="mt-2 text-sm text-ink-soft">
-          Total coming: <span className="font-semibold">{formatCents(total)}</span>. Not counted in your balance until it lands.
+          Total upcoming: <span className="font-semibold">{formatCents(total)}</span>. Counted in your balance once received.
         </p>
       )}
     </Card>

@@ -18,7 +18,7 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
 - **Where it went:** spending by category. A link to the goal.
 
 **Log** (`src/screens/Log.tsx`)
-- Five forms: Shift, Spent, Gas, Transfer, Got paid.
+- Five forms: Shift, Spent, Gas, Transfer, Income (Received or Pending). The Shift form lists only hourly and per-job sources that aren't archived.
 - Shift form by job type:
   - **Hourly:** date, hours, "Drove from" (Waterbury / Hartford / N/A).
   - **Per job:** date, batches, stops, left home / got back times, pay, miles, and a live $/batch, $/stop, $/hr preview.
@@ -29,10 +29,19 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
 
 **Gas** (`src/screens/Gas.tsx`): gas spent this break, average $/gal, MPG and cost per mile from fill-ups that have gallons and odometer (estimated at 25 mpg and $3.00/gal until then). Also a Waterbury vs Hartford commute cost comparison with hardcoded miles, and the fill-up list.
 
+**Income** (`src/screens/Income.tsx`)
+- Income sources: add, edit, archive (keeps history) or delete (only if nothing is logged against it).
+- Pay types:
+  - **Salary:** take-home per check, schedule (weekly / every 2 weeks / 15th and last day / monthly), next payday, deposit account. Each payday is recorded automatically as a received payment (`src/lib/paychecks.ts`, run on every data load, safe with two devices open at once).
+  - **Hourly:** rate and optional overtime.
+  - **Per job:** pay typed in per outing.
+  - **One-time:** logged under Log › Income.
+- W-2 / 1099 per source. Pay type is locked once entries exist.
+
 **Money** (`src/screens/Money.tsx`)
 - Account balances ("Total capital").
 - **Bills:** add, edit (name, amount, due date), delete, mark paid, undo.
-- Money coming ("It landed").
+- **Upcoming income:** each salary source's next paycheck ("Recorded on payday") plus pending payments logged by hand ("Mark received").
 - Check against your bank (compared only on screen, never saved).
 - CSV backup of everything.
 
@@ -41,7 +50,6 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
 **Reminders** (`src/screens/Reminders.tsx`): add with an optional date, grouped into Overdue / Today / Coming up / Anytime. Mark done, edit (text and date, or remove the date), delete.
 
 **Taxes** (`src/screens/Taxes.tsx`)
-- Per job: "Taxes taken out (W-2)" or "Paid in full (1099)".
 - **Tax time** (per year, 1099 jobs only): gross pay, bonuses, outings, batches/stops, time out, miles, and gas bought.
 - Lists outings missing miles, each with an Add miles link. Tax CSV download.
 
@@ -61,13 +69,14 @@ src/
     useSession.ts       who is logged in
     DataProvider.tsx    loads ALL of the user's tables once; reload() after every write
     useData.ts          useData() hook + AppData type
+    paychecks.ts        salary paydays: nextPayday, upcomingPaydays, recordDuePaychecks
     money.ts            all money math: payByShift (overtime), summarize, batchStats,
                         gasCostPerMile, mpgHistory, balances, formatting, parseDollars
     dates.ts            today(), hoursBetween, formatTime, formatHours
     settings.ts         DEFAULT_SETTINGS used until the settings row loads
     reminders.ts        dueCount for the menu badge
   dev/preview.tsx       sample data for preview.html (no login, no Supabase)
-supabase/migrations/    0001–0008, run by hand in the Supabase SQL Editor
+supabase/migrations/    0001–0009, run by hand in the Supabase SQL Editor
 supabase/seed/          git-ignored; personal starting balances stay local only
 public/                 icons; vercel.json routes every path to index.html
 ```
@@ -84,6 +93,7 @@ Screens never query the database for reads. They read from `useData()`, which lo
   - Every table has `user_id default auth.uid()` and an RLS policy "own rows" (`user_id = auth.uid()` for read and write).
   - Logged-in users get table grants (0002); anonymous visitors get nothing.
   - The publishable key in the browser is public by design; RLS is the protection.
-- **Not yet enforced:** foreign keys (for example `shifts.gig_id` or `expenses.account_id`) don't check that the referenced row belongs to the same user. See ROADMAP.md, Phase 3, "Cross-user safety".
+- **Same-user references (0009):** every reference (shift → source, payment/expense → account, transfer → both accounts, salary → deposit account) is a composite foreign key on `(id, user_id)`, so nothing can point at another user's rows.
+- **Earned:** shift pay (before tax) plus received payments from salary and one-time sources (already take-home). Paychecks from hourly and per-job sources aren't added, because their shifts already count.
 - **Computed, not stored:** hourly pay and overtime (`payByShift`), the tax estimate (W-2 jobs only), balances, and all stats. They're recalculated from rows on every load.
 - **Backups:** the CSV export on the Money tab, plus Supabase's own. No scheduled backup yet.

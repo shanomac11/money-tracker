@@ -1,11 +1,9 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { supabase } from "../lib/supabase"
 import { useData, type AppData } from "../lib/useData"
 import { formatHours, formatTime, today } from "../lib/dates"
 import { formatCents, payByShift, shortDate, stopsOf } from "../lib/money"
 import { Card, Pills } from "../components/ui"
-import type { Gig } from "../types"
 
 // Tax-time numbers for 1099 / gig work (jobs that don't take taxes out).
 // The app doesn't file anything or estimate what you owe: it keeps the records
@@ -16,47 +14,11 @@ export default function Taxes() {
   if (!data) return <p className="text-faint">Loading...</p>
   return (
     <div className="space-y-5">
-      <Jobs data={data} />
       <TaxTime data={data} />
-    </div>
-  )
-}
-
-/** Per job: does it take taxes out of your pay (W-2) or pay in full (1099)? */
-function Jobs({ data }: { data: AppData }) {
-  const { reload } = useData()
-  const [busy, setBusy] = useState<string | null>(null)
-
-  async function setWithheld(g: Gig, value: boolean) {
-    setBusy(g.id)
-    const { error } = await supabase.from("gigs").update({ taxes_withheld: value }).eq("id", g.id)
-    setBusy(null)
-    if (error) return alert(error.message)
-    await reload()
-  }
-
-  return (
-    <Card title="Your jobs">
-      <ul className="space-y-4">
-        {data.gigs.map((g) => (
-          <li key={g.id} className={busy === g.id ? "opacity-50" : ""}>
-            <p className="mb-2 font-medium">{g.name}</p>
-            <Pills
-              options={[
-                { value: "yes", label: "Taxes taken out (W-2)" },
-                { value: "no", label: "Paid in full (1099)" },
-              ]}
-              value={g.taxes_withheld ? "yes" : "no"}
-              onChange={(v) => setWithheld(g, v === "yes")}
-            />
-          </li>
-        ))}
-      </ul>
-      <p className="mt-4 text-xs text-muted">
-        W-2 jobs show take-home after your tax estimate. 1099 jobs show the full amount; taxes on it are
-        settled at tax time, so they're not subtracted in the app.
+      <p className="text-center text-xs text-muted">
+        Set each job to W-2 or 1099 on the <Link to="/income" className="font-medium text-accent">Income</Link> page.
       </p>
-    </Card>
+    </div>
   )
 }
 

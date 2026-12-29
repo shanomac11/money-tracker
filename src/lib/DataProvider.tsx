@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { supabase } from "./supabase"
+import { recordDuePaychecks } from "./paychecks"
+import { today } from "./dates"
 import { DataContext, type AppData } from "./useData"
 
 // All your data, loaded once and shared by every screen through React Context.
@@ -10,7 +12,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<AppData | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const reload = useCallback(async () => {
+  const reload = useCallback(async function load(): Promise<void> {
     const [a, g, sh, p, e, t, b, s, r] = await Promise.all([
       supabase.from("accounts").select("*").order("created_at"),
       supabase.from("gigs").select("*").order("created_at"),
@@ -28,6 +30,8 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return
     }
     setError(null)
+    // Salary paychecks whose payday has come are recorded now, then everything reloads once.
+    if (g.data && (await recordDuePaychecks(g.data, today())) > 0) return load()
     setData({
       accounts: a.data ?? [],
       gigs: g.data ?? [],

@@ -31,7 +31,6 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
 
 **Money** (`src/screens/Money.tsx`)
 - Account balances ("Total capital").
-- "Can I afford gas until payday?" using a hardcoded $10/day.
 - **Bills:** add, edit (name, amount, due date), delete, mark paid, undo.
 - Money coming ("It landed").
 - Check against your bank (compared only on screen, never saved).

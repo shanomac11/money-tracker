@@ -64,7 +64,8 @@ The core rework. "Gigs" become **income sources** that each person creates and m
 - [x] Per source: taxes withheld already (W-2) or paid in full (1099), so the tax estimate only applies where it should (Dec 27, on the Taxes page; optional "set aside %" for 1099 not built)
 - [ ] Move my current gigs (Amazon, Instacart, Shipt, DataAnnotation) into the new setup without losing any history
 - [ ] **Simpler Home:** money in, money out, what's left, plus upcoming paychecks and bills
-- [ ] Remove "can I afford gas until payday?" from the defaults; keep the Waterbury/Hartford commute comparison only as my own optional setting, or drop it
+- [x] Removed "can I afford gas until payday?" (Dec 28)
+- [ ] Waterbury/Hartford commute comparison: make it my own optional setting (Phase 3), or drop it
 
 ## Phase 3: Ready for other people (Jan 5–10)
 

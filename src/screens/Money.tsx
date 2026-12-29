@@ -9,8 +9,6 @@ import {
 import { Card, Field, SubmitButton, inputClass } from "../components/ui"
 import type { Account, Bill } from "../types"
 
-const GAS_PER_DAY = 1000 // $10/day commute estimate from the chatlog ($8-12 from Waterbury)
-
 export default function Money() {
   const { data } = useData()
   if (!data) return <p className="text-faint">Loading...</p>
@@ -18,7 +16,6 @@ export default function Money() {
   return (
     <div className="space-y-5">
       <Accounts data={data} />
-      <GasUntilPayday data={data} />
       <Bills data={data} />
       <Coming data={data} />
       <BankCheck data={data} />
@@ -67,54 +64,6 @@ function Accounts({ data }: { data: AppData }) {
           </div>
         </>
       )}
-    </Card>
-  )
-}
-
-// ---------- can I afford gas until payday? ----------
-
-function GasUntilPayday({ data }: { data: AppData }) {
-  const t = today()
-  // Money you can spend without adding to the card: cash + debit.
-  const spendable = data.accounts
-    .filter((a) => a.kind === "cash" || a.kind === "debit")
-    .reduce((s, a) => s + accountValue(a, data), 0)
-
-  const nextPay = data.payments
-    .filter((p) => p.status === "expected" && p.expected_date >= t)
-    .sort((a, b) => a.expected_date.localeCompare(b.expected_date))[0]
-
-  const billsBefore = data.bills
-    .filter((b) => !b.paid && (!nextPay || b.due_date <= nextPay.expected_date))
-    .reduce((s, b) => s + b.amount, 0)
-
-  const afterBills = spendable - billsBefore
-  const daysCovered = Math.max(0, Math.floor(afterBills / GAS_PER_DAY))
-  const daysToPay = nextPay ? Math.max(0, daysBetween(t, nextPay.expected_date)) : null
-  const ok = daysToPay !== null && daysCovered >= daysToPay
-
-  return (
-    <Card title="Can I afford gas until payday?">
-      <p className={`text-xl font-bold ${daysToPay === null ? "text-ink" : ok ? "text-profit-text" : "text-expense"}`}>
-        {daysToPay === null ? `Enough for about ${daysCovered} days of gas` : ok ? "Yes, you're covered" : "Tight. Watch spending"}
-      </p>
-      <dl className="mt-3 space-y-1 text-sm tabular-nums">
-        <div className="flex justify-between"><dt className="text-ink-soft">Cash + checking</dt><dd>{signed(spendable)}</dd></div>
-        <div className="flex justify-between"><dt className="text-ink-soft">Bills due before payday</dt><dd className="text-expense">-{formatCents(billsBefore)}</dd></div>
-        <div className="flex justify-between font-semibold"><dt>Left for gas and life</dt><dd>{signed(afterBills)}</dd></div>
-      </dl>
-      <p className="mt-3 text-sm text-ink-soft">
-        {nextPay ? (
-          <>
-            Next pay: <span className="font-medium">{nextPay.label}</span>, {formatCents(nextPay.amount)} on {shortDate(nextPay.expected_date)} ({daysToPay} days).
-            At ~{formatCents(GAS_PER_DAY)}/day of gas that money lasts {daysCovered} days.
-          </>
-        ) : (
-          <>
-            No expected pay logged yet. Add your first Amazon paycheck as <Link to="/log?kind=payment" className="font-medium text-revenue">Coming</Link> to get a real answer.
-          </>
-        )}
-      </p>
     </Card>
   )
 }

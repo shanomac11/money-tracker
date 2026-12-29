@@ -35,7 +35,7 @@ As of Dec 24, 2026:
 | Hosting | Live on Vercel, installable on iPhone as a PWA (see [Deploying](#deploying)) |
 | Tests | None yet. `npm run build` (type check) and `npm run lint` are the checks. |
 
-Features: shifts with 1.5x overtime past 40 hrs/week; Instacart/Shipt logging by batches and stops with leave/return times and miles, showing $/batch, $/stop, $/hr and $/hr after gas; expenses by payment method (cash/debit/credit), transfers that don't double count card payoffs, gas fill-ups with MPG and cost per mile, commute cost comparison, bills with due dates, expected vs received pay, "can I afford gas until payday", total capital, CSV export, goal progress bar, reminders with a due-today badge.
+Features: shifts with 1.5x overtime past 40 hrs/week; Instacart/Shipt logging by batches and stops with leave/return times and miles, showing $/batch, $/stop, $/hr and $/hr after gas; expenses by payment method (cash/debit/credit), transfers that don't double count card payoffs, gas fill-ups with MPG and cost per mile, commute cost comparison, bills with due dates, expected vs received pay, total capital, CSV export, goal progress bar, reminders with a due-today badge.
 
 ---
 

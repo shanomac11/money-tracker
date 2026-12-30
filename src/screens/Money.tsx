@@ -6,7 +6,7 @@ import { today } from "../lib/dates"
 import {
   accountValue, daysBetween, displayBalance, formatCents, parseDollars, shortDate, signed, totalCapital,
 } from "../lib/money"
-import { Card, Field, SubmitButton, inputClass } from "../components/ui"
+import { Card, Field, Pills, SubmitButton, inputClass } from "../components/ui"
 import type { Account, Bill } from "../types"
 
 export default function Money() {
@@ -330,36 +330,47 @@ function BankCheck({ data }: { data: AppData }) {
   const appSays = account ? displayBalance(account, accountValue(account, data)) : 0
   const actualCents = actual ? parseDollars(actual) : null
   const diff = actualCents !== null ? actualCents - appSays : null
+  const cash = account?.kind === "cash"
 
   let verdict = ""
   if (diff !== null && account) {
     if (diff === 0) verdict = "Matches. Every dollar is accounted for."
     else if (account.kind === "credit")
       verdict = diff > 0 ? `You owe ${formatCents(diff)} more than logged. Some card spending is missing.` : `You owe ${formatCents(-diff)} less than logged. A payment or refund is missing.`
+    else if (cash)
+      verdict = diff < 0 ? `${formatCents(-diff)} less than the app expects. Some cash spending wasn't logged.` : `${formatCents(diff)} more than the app expects. Some cash you received or withdrew wasn't logged.`
     else
       verdict = diff < 0 ? `${formatCents(-diff)} is unaccounted for. Some spending wasn't logged.` : `${formatCents(diff)} more than logged. Some income wasn't logged.`
   }
 
   return (
-    <Card title="Check against your bank">
-      <p className="mb-3 text-sm text-ink-soft">Type what your bank app shows. If it doesn't match, something didn't get logged.</p>
-      <div className="grid grid-cols-2 gap-3">
-        <Field label="Account">
-          <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className={inputClass}>
-            {accounts.map((a) => (
-              <option key={a.id} value={a.id}>{a.name.replace(/\s*\(.*\)/, "")}</option>
-            ))}
-          </select>
-        </Field>
-        <Field label={account?.kind === "credit" ? "Bank says you owe" : "Bank says"}>
+    <Card title="Check your balances">
+      <p className="mb-3 text-sm text-ink-soft">
+        Count your cash or type what your bank app shows. If it doesn't match, something didn't get logged.
+      </p>
+      <Field label="Account">
+        <Pills
+          options={accounts.map((a) => ({ value: a.id, label: a.name.replace(/\s*\(.*\)/, "") }))}
+          value={accountId}
+          onChange={(id) => {
+            setAccountId(id)
+            setActual("")
+          }}
+        />
+      </Field>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <Field label={cash ? "Cash you counted" : account?.kind === "credit" ? "Bank says you owe" : "Bank says"}>
           <input inputMode="decimal" value={actual} onChange={(e) => setActual(e.target.value)} placeholder="$0.00" className={inputClass} />
         </Field>
+        <div>
+          <p className="text-sm font-medium text-ink-soft">App says</p>
+          <p className="mt-1 py-2.5 text-lg font-semibold tabular-nums">{formatCents(appSays)}</p>
+        </div>
       </div>
-      <p className="mt-3 text-sm">
-        App says: <span className="font-semibold tabular-nums">{formatCents(appSays)}</span>
+      {verdict && <p className={`mt-2 text-sm font-medium ${diff === 0 ? "text-profit-text" : "text-expense"}`}>{verdict}</p>}
+      <p className="mt-2 text-xs text-muted">
+        {cash ? "Include cash in every wallet, purse or jar you track here." : "Pending charges can cause a temporary mismatch."}
       </p>
-      {verdict && <p className={`mt-1 text-sm font-medium ${diff === 0 ? "text-profit-text" : "text-expense"}`}>{verdict}</p>}
-      <p className="mt-2 text-xs text-muted">Pending charges can cause a temporary mismatch.</p>
     </Card>
   )
 }

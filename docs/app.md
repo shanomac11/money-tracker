@@ -42,7 +42,7 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
 - Account balances ("Total capital").
 - **Bills:** add, edit (name, amount, due date), delete, mark paid, undo.
 - **Upcoming income:** each salary source's next paycheck ("Recorded on payday") plus pending payments logged by hand ("Mark received").
-- Check against your bank (compared only on screen, never saved).
+- **Check your balances:** pick Cash, Checking or the card, type what you counted or what the bank shows, and see the difference and what it likely means (compared only on screen, never saved).
 - CSV backup of everything.
 
 **Goal** (`src/screens/Goal.tsx`): break goal progress, where progress = take-home − gas. Shows days left, $/day needed, "N more 8-hr Amazon shifts", how the number adds up, and an editable goal amount.

@@ -4,7 +4,7 @@ A daily log, newest first. Each day gets 4 to 5 lines: Done, Decided, Problems, 
 Entries before Dec 27 come from the original commit history, which was squashed into one commit on Dec 27. The full history is in a local backup (`~/money-tracker-history-backup.bundle`), not on GitHub.
 
 ## 2026-12-29
-- **Done:** Gas fill-ups can be edited from the Gas tab (tap a fill-up). Any entry can be opened in its edit form with `/log?edit=<id>`, not just shifts.
+- **Done:** Gas fill-ups can be edited from the Gas tab (tap a fill-up). The balance check on the Money tab now covers cash too (account pills, "Cash you counted"). Any entry can be opened in its edit form with `/log?edit=<id>`, not just shifts.
 - **Decided:** A demo account (owner's Gmail with +demo, created in Supabase) will be used to test what a new user sees.
 - **Problems:** A new account starts empty (no accounts, no settings row) until the Phase 3 setup screen exists; starter SQL was given for the demo account.
 - **Next:** Owner creates the demo account. Phase 2's last push: a simpler Home.

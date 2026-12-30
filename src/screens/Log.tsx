@@ -27,7 +27,7 @@ type Editing =
 export default function Log() {
   const { data } = useData()
   // /log?kind=gas opens straight to the gas form (used by buttons on other tabs)
-  // /log?edit=<shift id> opens that shift in the edit form (used by the Home screen)
+  // /log?edit=<id> opens that entry (shift, spending, gas, transfer or income) in its edit form
   const [params, setParams] = useSearchParams()
   const start = kinds.find((k) => k.value === params.get("kind"))?.value ?? "shift"
   const [kind, setKind] = useState<Kind>(start)
@@ -36,10 +36,22 @@ export default function Log() {
 
   useEffect(() => {
     if (!editId || !data) return
-    const row = data.shifts.find((s) => s.id === editId)
-    // Opening a linked shift is a one-time sync from the URL into form state.
+    const shift = data.shifts.find((s) => s.id === editId)
+    const expense = data.expenses.find((x) => x.id === editId)
+    const transfer = data.transfers.find((x) => x.id === editId)
+    const payment = data.payments.find((x) => x.id === editId)
+    const found: Editing | null = shift
+      ? { kind: "shift", row: shift }
+      : expense
+        ? { kind: expense.category === "gas" ? "gas" : "expense", row: expense }
+        : transfer
+          ? { kind: "transfer", row: transfer }
+          : payment
+            ? { kind: "payment", row: payment }
+            : null
+    // Opening a linked entry is a one-time sync from the URL into form state.
     // eslint-disable-next-line react/set-state-in-effect
-    if (row) setEditing({ kind: "shift", row })
+    if (found) setEditing(found)
     window.scrollTo({ top: 0 })
   }, [editId, data])
 

@@ -3,6 +3,12 @@
 A daily log, newest first. Each day gets 4 to 5 lines: Done, Decided, Problems, Next.
 Entries before Dec 27 come from the original commit history, which was squashed into one commit on Dec 27. The full history is in a local backup (`~/money-tracker-history-backup.bundle`), not on GitHub.
 
+## 2026-12-29
+- **Done:** Gas fill-ups can be edited from the Gas tab (tap a fill-up). Any entry can be opened in its edit form with `/log?edit=<id>`, not just shifts.
+- **Decided:** A demo account (owner's Gmail with +demo, created in Supabase) will be used to test what a new user sees.
+- **Problems:** A new account starts empty (no accounts, no settings row) until the Phase 3 setup screen exists; starter SQL was given for the demo account.
+- **Next:** Owner creates the demo account. Phase 2's last push: a simpler Home.
+
 ## 2026-12-28
 - **Done:** Phase 2 started: removed "gas until payday"; migration 0009 (salary / one-time pay types, salary schedule, archive, same-user foreign keys) run; Income page; salary paychecks record themselves on payday; "Expected / It landed / Got paid" became "Pending / Mark received / Income"; salary and one-time income count in Earned. Earlier: added CLAUDE.md and the docs/ folder (memory.md, app.md, checklist.md); rebuilt this log from git history. Phase 1 finished: floating "+" quick-log button, edit for bills and reminders, new ivory / chalk / olive light theme.
 - **Decided:** The iPhone date/time input CSS in src/index.css is confirmed working; keep it. The owner has used the iPhone app enough to call it tested. New icon: an embroidered $ patch (olive ring, ivory center, charcoal $), drawn as SVG and inspired by the owner's picture. Earned money stays green (olive green). No automated tests yet, so "test" means build + lint + docs/checklist.md. Salary paychecks record automatically (direct deposit) instead of asking for confirmation; the wording is now Pending / Received / Mark received.

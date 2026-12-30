@@ -80,7 +80,8 @@ export default function Gas() {
         {fills.length === 0 && <p className="text-sm text-muted">No fill-ups yet. Log one with gallons and odometer to get real MPG.</p>}
         <ul className="divide-y divide-line">
           {fills.map((f) => (
-            <li key={f.id} className="flex items-center justify-between gap-3 py-3">
+            <li key={f.id}>
+              <Link to={`/log?edit=${f.id}`} className="flex items-center justify-between gap-3 py-3">
               <div className="min-w-0">
                 <p className="truncate font-medium">{f.place || "Gas"}</p>
                 <p className="text-xs text-muted">
@@ -90,7 +91,11 @@ export default function Gas() {
                   {mpgByDate.has(f.date) ? ` · ${mpgByDate.get(f.date)!.toFixed(1)} mpg` : ""}
                 </p>
               </div>
-              <p className="font-semibold text-expense tabular-nums">-{formatCents(f.amount)}</p>
+              <div className="shrink-0 text-right">
+                <p className="font-semibold text-expense tabular-nums">-{formatCents(f.amount)}</p>
+                <p className="text-xs font-semibold text-accent">Edit</p>
+              </div>
+              </Link>
             </li>
           ))}
         </ul>

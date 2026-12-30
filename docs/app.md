@@ -25,9 +25,9 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
   - **Bonus:** for any job; date and amount only.
   - Every shift has a "Paid yet?" toggle and notes.
 - **Recent** (last 30 entries): Edit, Delete, Mark paid (shifts), Mark received (expected payments).
-- `/log?edit=<shift id>` opens a shift in the edit form. `/log?kind=gas` opens a specific form.
+- `/log?edit=<id>` opens any shift, spending, gas, transfer or income entry in its edit form. `/log?kind=gas` opens a specific form.
 
-**Gas** (`src/screens/Gas.tsx`): gas spent this break, average $/gal, MPG and cost per mile from fill-ups that have gallons and odometer (estimated at 25 mpg and $3.00/gal until then). Also a Waterbury vs Hartford commute cost comparison with hardcoded miles, and the fill-up list.
+**Gas** (`src/screens/Gas.tsx`): gas spent this break, average $/gal, MPG and cost per mile from fill-ups that have gallons and odometer (estimated at 25 mpg and $3.00/gal until then). Also a Waterbury vs Hartford commute cost comparison with hardcoded miles, and the fill-up list (tap a fill-up to edit it).
 
 **Income** (`src/screens/Income.tsx`)
 - Income sources: add, edit, archive (keeps history) or delete (only if nothing is logged against it).

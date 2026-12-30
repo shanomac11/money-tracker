@@ -9,7 +9,7 @@ The ☰ button (top right) opens the menu. A red dot on it means a reminder is d
 Look: a light theme in ivory white, chalk white and olive green. All colors are role tokens in the `@theme` block of `src/index.css`. The date/time input rules at the bottom of that file fix overlapping boxes on iPhone; keep them.
 
 **Home** (`src/screens/Home.tsx`)
-- "Actually yours right now": cash + debit − credit card owed, with brokerage left out. Shows money still coming (expected payments) separately.
+- "Available balance": cash + debit − credit card owed, with brokerage left out. Shows money still coming (expected payments) separately.
 - A This week / Whole break switch for: Earned, Spent (and how much was gas), Profit after tax estimate and spending.
 - **Not paid yet:** shifts and bonuses whose money hasn't arrived, with a Paid button.
 - Earning vs spending bars, plus card payments (shown as not spending).

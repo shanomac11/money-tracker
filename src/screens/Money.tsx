@@ -52,7 +52,7 @@ function Accounts({ data }: { data: AppData }) {
     <Card title="Total capital">
       <ul className="divide-y divide-line">{everyday.map(row)}</ul>
       <div className="flex justify-between border-t-2 border-line pt-3 font-semibold">
-        <span>Actually yours</span>
+        <span>Available balance</span>
         <span className="text-revenue tabular-nums">{signed(yours)}</span>
       </div>
       {brokerage.length > 0 && (

@@ -17,7 +17,7 @@ Use a test account with a few made-up entries you can add up by hand.
 - [ ] Per-batch shift: pay, $/batch, $/stop and $/hr match a calculator. Times past midnight (11 PM → 1 AM = 2h) are handled.
 - [ ] Bonus: counts in Earned and Not paid yet, but not in $/batch.
 - [ ] Tax estimate applies only to W-2 jobs. 1099 pay shows in full.
-- [ ] Spending: cash and debit lower "Actually yours", credit raises the amount owed. A transfer to the card is NOT counted as spending.
+- [ ] Spending: cash and debit lower "Available balance", credit raises the amount owed. A transfer to the card is NOT counted as spending.
 - [ ] Expected payment doesn't change balances until "It landed".
 - [ ] This week / Whole break switch changes the totals correctly. Entries on the first and last day of the range are included.
 - [ ] Goal progress = take-home − gas. Tax time totals match the tax CSV.

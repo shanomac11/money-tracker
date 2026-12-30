@@ -3,6 +3,12 @@
 A daily log, newest first. Each day gets 4 to 5 lines: Done, Decided, Problems, Next.
 Entries before Dec 27 come from the original commit history, which was squashed into one commit on Dec 27. The full history is in a local backup (`~/money-tracker-history-backup.bundle`), not on GitHub.
 
+## 2026-12-30
+- **Done:** "Actually yours" renamed to "Available balance". Marking shifts paid now records a payout (amount and account) so the balance updates right away; one payout can cover several shifts; deleting it makes them unpaid (0010, run). Old paid flags were reset.
+- **Decided:** Paid status always comes with real money; the Paid toggle was removed from the Shift form.
+- **Problems:** "Paid" used to be a label only, so balances didn't move. Recording payouts hasn't been tested on the live database yet.
+- **Next:** Owner records past payouts and checks the balance, then the demo account test, then a simpler Home.
+
 ## 2026-12-29
 - **Done:** Gas fill-ups can be edited from the Gas tab (tap a fill-up). The balance check on the Money tab now covers cash too (account pills, "Cash you counted"). Any entry can be opened in its edit form with `/log?edit=<id>`, not just shifts.
 - **Decided:** A demo account (owner's Gmail with +demo, created in Supabase) will be used to test what a new user sees.

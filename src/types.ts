@@ -64,7 +64,8 @@ export type Shift = {
   miles: number | null // per_job gigs: miles driven for the whole outing
   manual_pay: Cents | null // per_job gigs: what the app said you earned
   commute_from: "waterbury" | "hartford" | null // hourly gigs (Amazon) only
-  paid: boolean // has the money for this shift arrived? (status only; balances come from payments)
+  paid: boolean // has the money for this shift arrived? Set together with payment_id
+  payment_id: Id | null // the payout (a received payment) that paid this shift; deleting it makes the shift unpaid
   bonus: boolean // a promo bonus (e.g. $75 for 8/8 batches): manual_pay only, no hours/batches
   notes: string
 }

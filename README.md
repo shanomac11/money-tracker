@@ -72,6 +72,7 @@ In the Supabase dashboard open **SQL Editor > New query**, then paste and run ea
 | `0007_shift_bonus.sql` | Adds `shifts.bonus` for promo bonuses (amount only, no hours/batches) |
 | `0008_gig_taxes_withheld.sql` | Adds `gigs.taxes_withheld` (W-2 vs 1099); sets hourly jobs to W-2 |
 | `0009_income_sources.sql` | Income source pay types (salary, hourly, per job, one-time), salary schedule fields, archive; same-user foreign keys on every reference |
+| `0010_shift_payouts.sql` | `shifts.payment_id`: marking shifts paid records one payout into an account; deleting the payout makes them unpaid; resets old paid flags |
 
 > If logging an Instacart/Shipt shift fails with a column error, `0004` or `0005` hasn't been run yet.
 

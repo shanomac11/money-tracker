@@ -20,11 +20,11 @@ const sample: AppData = {
     { id: "acct", name: "Office job", pay_type: "salary", hourly_rate: null, overtime_eligible: false, taxes_withheld: true, paycheck_amount: 120000, pay_schedule: "biweekly", next_payday: "2027-01-08", deposit_account_id: "chk", archived: false },
   ],
   shifts: [
-    { id: "s1", gig_id: "amz", date: "2026-12-23", hours: 8, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: null, commute_from: "waterbury", notes: "Onboarding", paid: true, bonus: false },
-    { id: "s2", gig_id: "amz", date: "2026-12-26", hours: 10, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: null, commute_from: "hartford", notes: "", paid: false, bonus: false },
-    { id: "s3", gig_id: "ic", date: "2026-12-23", hours: 3.5, batches: 4, stops: 6, start_time: "10:15:00", end_time: "13:45:00", miles: 38.2, manual_pay: 6200, commute_from: null, notes: "Downtown", paid: true, bonus: false },
-    { id: "s4", gig_id: "ic", date: "2026-12-27", hours: null, batches: 3, stops: null, start_time: null, end_time: null, miles: null, manual_pay: 4100, commute_from: null, notes: "", paid: false, bonus: false },
-    { id: "s5", gig_id: "ic", date: "2026-12-26", hours: null, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: 7500, commute_from: null, notes: "8/8 batches in CT", paid: false, bonus: true },
+    { id: "s1", gig_id: "amz", date: "2026-12-23", hours: 8, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: null, commute_from: "waterbury", notes: "Onboarding", paid: true, bonus: false, payment_id: null },
+    { id: "s2", gig_id: "amz", date: "2026-12-26", hours: 10, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: null, commute_from: "hartford", notes: "", paid: false, bonus: false, payment_id: null },
+    { id: "s3", gig_id: "ic", date: "2026-12-23", hours: 3.5, batches: 4, stops: 6, start_time: "10:15:00", end_time: "13:45:00", miles: 38.2, manual_pay: 6200, commute_from: null, notes: "Downtown", paid: true, bonus: false, payment_id: null },
+    { id: "s4", gig_id: "ic", date: "2026-12-27", hours: null, batches: 3, stops: null, start_time: null, end_time: null, miles: null, manual_pay: 4100, commute_from: null, notes: "", paid: false, bonus: false, payment_id: null },
+    { id: "s5", gig_id: "ic", date: "2026-12-26", hours: null, batches: null, stops: null, start_time: null, end_time: null, miles: null, manual_pay: 7500, commute_from: null, notes: "8/8 batches in CT", paid: false, bonus: true, payment_id: null },
   ],
   payments: [
     { id: "p1", gig_id: null, label: "Birthday cash", amount: 10000, status: "expected", expected_date: "2026-12-28", received_date: null, account_id: "cash" },

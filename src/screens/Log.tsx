@@ -5,6 +5,8 @@ import { useData, type AppData } from "../lib/useData"
 import { formatHours, formatTime, hoursBetween, today } from "../lib/dates"
 import { formatCents, gasCostPerMile, parseDollars, payByShift, shortDate, stopsOf } from "../lib/money"
 import { Field, Pills, SubmitButton, inputClass } from "../components/ui"
+import { RecordPayout } from "../components/RecordPayout"
+import { markUnpaid } from "../lib/payouts"
 import type { Account, Expense, ExpenseCategory, Payment, Shift, Transfer } from "../types"
 
 type Kind = "shift" | "expense" | "gas" | "transfer" | "payment"
@@ -168,7 +170,6 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
   const [pay, setPay] = useState(dollarsField(edit?.manual_pay))
   const [commute, setCommute] = useState<"waterbury" | "hartford" | "none">(edit ? (edit.commute_from ?? "none") : "waterbury")
   const [notes, setNotes] = useState(edit?.notes ?? "")
-  const [paid, setPaid] = useState<"yes" | "no">(edit?.paid ? "yes" : "no")
   // "bonus": a promo payout (e.g. $75 for 8/8 batches) for work already logged on earlier days
   const [entry, setEntry] = useState<"work" | "bonus">(edit?.bonus ? "bonus" : "work")
 
@@ -190,13 +191,12 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
       const ok = await save("shifts", {
         gig_id: gigId, date, bonus: true, manual_pay: payCents,
         hours: null, batches: null, stops: null, start_time: null, end_time: null, miles: null,
-        commute_from: null, notes, paid: paid === "yes",
+        commute_from: null, notes,
       }, edit?.id)
       if (ok && edit) onDone?.()
       else if (ok) {
         setPay("")
         setNotes("")
-        setPaid("no")
       }
       return
     }
@@ -205,13 +205,12 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
       const ok = await save("shifts", {
         gig_id: gigId, date, hours: h, manual_pay: null, bonus: false,
         batches: null, stops: null, start_time: null, end_time: null, miles: null,
-        commute_from: commute === "none" ? null : commute, notes, paid: paid === "yes",
+        commute_from: commute === "none" ? null : commute, notes,
       }, edit?.id)
       if (ok && edit) onDone?.()
       else if (ok) {
         setHours("")
         setNotes("")
-        setPaid("no")
       }
       return
     }
@@ -231,7 +230,6 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
       manual_pay: payCents,
       commute_from: null, // per-order gigs stay near home; miles covers driving
       notes,
-      paid: paid === "yes",
     }, edit?.id)
     if (ok && edit) onDone?.()
     else if (ok) {
@@ -242,7 +240,6 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
       setMiles("")
       setPay("")
       setNotes("")
-      setPaid("no")
     }
   }
 
@@ -359,16 +356,6 @@ function ShiftForm({ data, edit, onDone }: FormProps<Shift>) {
           )}
         </>
       )}
-      <Field label="Paid yet?">
-        <Pills
-          options={[
-            { value: "no", label: "Not yet" },
-            { value: "yes", label: "Paid" },
-          ]}
-          value={paid}
-          onChange={setPaid}
-        />
-      </Field>
       <Field label="Notes">
         <input
           value={notes}
@@ -613,6 +600,7 @@ type Entry = {
 
 function Recent({ data, onEdit, editingId }: { data: AppData; onEdit: (e: Editing) => void; editingId: string | null }) {
   const { reload } = useData()
+  const [payingId, setPayingId] = useState<string | null>(null)
   const accountName = (id: string) => {
     const a = data.accounts.find((x) => x.id === id)
     return a ? shortName(a) : "?"
@@ -662,15 +650,19 @@ function Recent({ data, onEdit, editingId }: { data: AppData; onEdit: (e: Editin
   ].sort((a, b) => b.date.localeCompare(a.date))
 
   async function remove(e: Entry) {
-    if (!confirm(`Delete "${e.title}" (${e.amount})?`)) return
+    const covers = e.table === "payments" ? data.shifts.filter((x) => x.payment_id === e.id).length : 0
+    const extra = covers ? ` The ${covers === 1 ? "shift" : `${covers} shifts`} it paid will show as not paid.` : ""
+    if (!confirm(`Delete "${e.title}" (${e.amount})?${extra}`)) return
     const { error } = await supabase.from(e.table).delete().eq("id", e.id)
     if (error) alert(error.message)
     await reload()
   }
 
-  async function setShiftPaid(e: Entry, paid: boolean) {
-    const { error } = await supabase.from("shifts").update({ paid }).eq("id", e.id)
-    if (error) alert(error.message)
+  async function unpay(e: Entry) {
+    const shift = data.shifts.find((x) => x.id === e.id)
+    if (!shift) return
+    const error = await markUnpaid(data, shift)
+    if (error) alert(error)
     await reload()
   }
 
@@ -689,7 +681,8 @@ function Recent({ data, onEdit, editingId }: { data: AppData; onEdit: (e: Editin
       {entries.length === 0 && <p className="text-muted">Nothing logged yet.</p>}
       <ul className="divide-y divide-line rounded-3xl border border-line bg-card">
         {entries.slice(0, 30).map((e) => (
-          <li key={e.table + e.id} className={`flex items-center gap-3 p-4 ${e.id === editingId ? "bg-accent/10" : ""}`}>
+          <li key={e.table + e.id} className={`p-4 ${e.id === editingId ? "bg-accent/10" : ""}`}>
+            <div className="flex items-center gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium first-letter:uppercase">
                 {e.title}
@@ -703,7 +696,7 @@ function Recent({ data, onEdit, editingId }: { data: AppData; onEdit: (e: Editin
               <p className={`font-semibold ${e.color}`}>{e.amount}</p>
               <div className="flex justify-end gap-3 text-xs">
                 {e.table === "shifts" && (
-                  <button onClick={() => setShiftPaid(e, !!e.unpaidShift)} className={e.unpaidShift ? "text-revenue" : "text-faint"}>
+                  <button onClick={() => (e.unpaidShift ? setPayingId(e.id) : unpay(e))} className={e.unpaidShift ? "text-revenue" : "text-faint"}>
                     {e.unpaidShift ? "Mark paid" : "Unpaid"}
                   </button>
                 )}
@@ -720,6 +713,12 @@ function Recent({ data, onEdit, editingId }: { data: AppData; onEdit: (e: Editin
                 </button>
               </div>
             </div>
+            </div>
+            {payingId === e.id && (
+              <div className="mt-3">
+                <RecordPayout data={data} shifts={data.shifts.filter((x) => x.id === e.id)} onDone={() => setPayingId(null)} />
+              </div>
+            )}
           </li>
         ))}
       </ul>

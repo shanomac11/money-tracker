@@ -1,12 +1,12 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { supabase } from "../lib/supabase"
 import { useData, type AppData } from "../lib/useData"
 import { formatHours, today } from "../lib/dates"
 import { DEFAULT_SETTINGS } from "../lib/settings"
 import {
   CATEGORY_LABEL, addDays, eachDay, batchStats, batchesByDay, formatCents, gasCostPerMile, payByShift, shortDate, signed, summarize, totalCapital, weekStart, type Range,
 } from "../lib/money"
+import { RecordPayout } from "../components/RecordPayout"
 import { Card, Pills, Stat } from "../components/ui"
 import type { Settings } from "../types"
 
@@ -102,19 +102,24 @@ export default function Home() {
   )
 }
 
-/** Shifts whose money hasn't arrived yet (all time, not just this period). */
+/** Shifts whose money hasn't arrived yet (all time, not just this period). Tick the ones a payout covers. */
 function Unpaid({ data }: { data: AppData }) {
-  const { reload } = useData()
+  const [picked, setPicked] = useState<Set<string>>(new Set())
+  const [recording, setRecording] = useState(false)
   const pay = payByShift(data.shifts, data.gigs)
   const unpaid = data.shifts.filter((s) => !s.paid).sort((a, b) => a.date.localeCompare(b.date))
   if (unpaid.length === 0) return null
   const total = unpaid.reduce((sum, s) => sum + (pay.get(s.id) ?? 0), 0)
   const gigName = (id: string) => data.gigs.find((g) => g.id === id)?.name ?? "Shift"
+  const chosen = unpaid.filter((s) => picked.has(s.id))
+  const chosenTotal = chosen.reduce((sum, s) => sum + (pay.get(s.id) ?? 0), 0)
 
-  async function markPaid(id: string) {
-    const { error } = await supabase.from("shifts").update({ paid: true }).eq("id", id)
-    if (error) alert(error.message)
-    await reload()
+  function toggle(id: string) {
+    const next = new Set(picked)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    setPicked(next)
+    setRecording(false)
   }
 
   return (
@@ -124,17 +129,47 @@ function Unpaid({ data }: { data: AppData }) {
     >
       <ul className="divide-y divide-line text-sm">
         {unpaid.map((s) => (
-          <li key={s.id} className="flex items-center gap-3 py-2">
-            <span className="w-14 shrink-0 text-ink-soft">{shortDate(s.date)}</span>
-            <span className="min-w-0 flex-1 truncate">{gigName(s.gig_id)}{s.bonus && " bonus"}</span>
-            <span className="tabular-nums text-ink-soft">{formatCents(pay.get(s.id) ?? 0)}</span>
-            <button onClick={() => markPaid(s.id)} className="rounded-full bg-accent px-3 py-1 text-xs font-semibold text-surface">
-              Paid
+          <li key={s.id}>
+            <button type="button" onClick={() => toggle(s.id)} className="flex w-full items-center gap-3 py-2.5 text-left">
+              <span
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-2 text-[11px] font-bold ${
+                  picked.has(s.id) ? "border-accent bg-accent text-surface" : "border-line"
+                }`}
+              >
+                {picked.has(s.id) && "✓"}
+              </span>
+              <span className="w-14 shrink-0 text-ink-soft">{shortDate(s.date)}</span>
+              <span className="min-w-0 flex-1 truncate">
+                {gigName(s.gig_id)}
+                {s.bonus && " bonus"}
+              </span>
+              <span className="tabular-nums text-ink-soft">{formatCents(pay.get(s.id) ?? 0)}</span>
             </button>
           </li>
         ))}
       </ul>
-      <p className="mt-2 text-xs text-muted">Hourly pay is before tax. To add the money to your balance, log it under Log &gt; Income.</p>
+      {recording && chosen.length > 0 ? (
+        <div className="mt-3">
+          <RecordPayout
+            data={data}
+            shifts={chosen}
+            onDone={() => {
+              setRecording(false)
+              setPicked(new Set())
+            }}
+          />
+        </div>
+      ) : (
+        <button
+          type="button"
+          disabled={chosen.length === 0}
+          onClick={() => setRecording(true)}
+          className="mt-3 w-full rounded-xl bg-accent py-3 font-semibold text-surface disabled:opacity-40"
+        >
+          {chosen.length === 0 ? "Tick the shifts you were paid for" : `Mark paid · ${chosen.length} for ${formatCents(chosenTotal)}`}
+        </button>
+      )}
+      <p className="mt-2 text-xs text-muted">Hourly pay is shown before tax. Recording a payout adds the money to that account's balance.</p>
     </Card>
   )
 }

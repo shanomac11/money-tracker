@@ -11,7 +11,7 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
 **Home** (`src/screens/Home.tsx`)
 - "Available balance": cash + debit − credit card owed, with brokerage left out. Shows money still coming (expected payments) separately.
 - A This week / Whole break switch for: Earned, Spent (and how much was gas), Profit after tax estimate and spending.
-- **Not paid yet:** shifts and bonuses whose money hasn't arrived, with a Paid button.
+- **Not paid yet:** shifts and bonuses whose money hasn't arrived. Tick the ones a payout covers, then **Mark paid** records one payout (amount editable, into the account you pick), so the balance updates right away (`src/components/RecordPayout.tsx`).
 - Earning vs spending bars, plus card payments (shown as not spending).
 - **Day by day** chart. Tapping a day lists its shifts, each linking to its edit form.
 - **Per batch** (per-job gigs): $/batch, $/stop, $/hr and $/hr after gas, for this period, all time and each day. Bonuses are shown apart so they don't skew the averages.
@@ -23,8 +23,8 @@ Look: a light theme in ivory white, chalk white and olive green. All colors are 
   - **Hourly:** date, hours, "Drove from" (Waterbury / Hartford / N/A).
   - **Per job:** date, batches, stops, left home / got back times, pay, miles, and a live $/batch, $/stop, $/hr preview.
   - **Bonus:** for any job; date and amount only.
-  - Every shift has a "Paid yet?" toggle and notes.
-- **Recent** (last 30 entries): Edit, Delete, Mark paid (shifts), Mark received (expected payments).
+  - Every shift has notes. Paid status is set by recording a payout, not in the form.
+- **Recent** (last 30 entries): Edit, Delete, Mark paid (opens the payout form) / Unpaid (deletes the payout after a warning), Mark received (pending payments).
 - `/log?edit=<id>` opens any shift, spending, gas, transfer or income entry in its edit form. `/log?kind=gas` opens a specific form.
 
 **Gas** (`src/screens/Gas.tsx`): gas spent this break, average $/gal, MPG and cost per mile from fill-ups that have gallons and odometer (estimated at 25 mpg and $3.00/gal until then). Also a Waterbury vs Hartford commute cost comparison with hardcoded miles, and the fill-up list (tap a fill-up to edit it).
@@ -76,7 +76,7 @@ src/
     settings.ts         DEFAULT_SETTINGS used until the settings row loads
     reminders.ts        dueCount for the menu badge
   dev/preview.tsx       sample data for preview.html (no login, no Supabase)
-supabase/migrations/    0001–0009, run by hand in the Supabase SQL Editor
+supabase/migrations/    0001–0010, run by hand in the Supabase SQL Editor
 supabase/seed/          git-ignored; personal starting balances stay local only
 public/                 icons; vercel.json routes every path to index.html
 ```
